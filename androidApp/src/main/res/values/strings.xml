@@ -6,4 +6,34 @@
     <string name="shortcut_freestyle_long">Create a Freestyle Canvas collage</string>
     <string name="shortcut_resume_draft_short">Resume Last Draft</string>
     <string name="shortcut_resume_draft_long">View My Creations &amp; Drafts</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_creations">Creations</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="card_choose_gallery_title">Choose from Gallery</string>
+    <string name="card_choose_gallery_subtitle">Select multiple photos to start</string>
+    <string name="card_grid_collage_title">Grid Collage</string>
+    <string name="card_grid_collage_subtitle">Up to 50 photos</string>
+    <string name="card_freestyle_title">Freestyle Collage</string>
+    <string name="card_freestyle_subtitle">Unleash creativity with freeform layout</string>
+    <string name="card_edit_photo_title">Edit Photo</string>
+    <string name="card_edit_photo_subtitle">Crop, filter, blur, draw &amp; more</string>
+    <string name="card_remove_bg_title">Remove Background</string>
+    <string name="card_remove_bg_subtitle">Erase or restore parts of your photo</string>
+    <string name="card_creations_title">My Creations</string>
+    <string name="card_creations_subtitle">View &amp; share your saved collages</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="setting_resolution">Resolution</string>
+    <string name="setting_save_path">Save Path</string>
+    <string name="setting_export_format">Export Format</string>
+    <string name="setting_add_watermark">Add Watermark</string>
+    <string name="setting_select_language">Select Language</string>
+    <string name="setting_app_theme">App Theme</string>
+    <string name="setting_clear_cache">Clear Temp Cache</string>
+    <string name="setting_reset_default">Reset to Default</string>
+
+    <string name="export_title">Export &amp; Share</string>
+    <string name="btn_save_to_gallery">Save to Gallery</string>
 </resources>

@@ -179,6 +179,7 @@ fun RemoveBackgroundScreen(
     photoUri: String,
     onBack: () -> Unit
 ) {
+    com.oem.collagekmpapp.LogScreenFile("RbTool.kt")
     val exporter = rememberBackgroundRemovalExporter()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }

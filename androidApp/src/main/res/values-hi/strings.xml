@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">कोलाज स्टूडियो</string>
+    <string name="tab_home">होम</string>
+    <string name="tab_creations">रचनाएं</string>
+    <string name="tab_settings">सेटिंग्स</string>
+    <string name="card_choose_gallery_title">गैलरी से चुनें</string>
+    <string name="card_choose_gallery_subtitle">शुरू करने के लिए कई तस्वीरें चुनें</string>
+    <string name="card_grid_collage_title">ग्रिड कोलाज</string>
+    <string name="card_grid_collage_subtitle">50 फ़ोटो तक</string>
+    <string name="card_freestyle_title">फ्रीस्टाइल कोलाज</string>
+    <string name="card_freestyle_subtitle">फ्रीफॉर्म लेआउट के साथ रचनात्मकता फैलाएं</string>
+    <string name="card_edit_photo_title">फ़ोटो संपादित करें</string>
+    <string name="card_edit_photo_subtitle">क्रॉप, फ़िल्टर, ब्लर, ड्रा और बहुत कुछ</string>
+    <string name="card_remove_bg_title">बैकग्राउंड हटाएं</string>
+    <string name="card_remove_bg_subtitle">फ़ोटो के हिस्सों को मिटाएं या पुनर्स्थापित करें</string>
+    <string name="card_creations_title">मेरी रचनाएं</string>
+    <string name="card_creations_subtitle">सहेजे गए कोलाज देखें और साझा करें</string>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="setting_resolution">संकल्प (Resolution)</string>
+    <string name="setting_save_path">सहेजने का पथ</string>
+    <string name="setting_export_format">निर्यात प्रारूप</string>
+    <string name="setting_add_watermark">वाटरमार्क जोड़ें</string>
+    <string name="setting_select_language">भाषा चुनें</string>
+    <string name="setting_app_theme">ऐप थीम</string>
+    <string name="setting_clear_cache">अस्थायी कैश साफ़ करें</string>
+    <string name="setting_reset_default">डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="export_title">निर्यात और साझा करें</string>
+    <string name="btn_save_to_gallery">गैलरी में सहेजें</string>
+</resources>

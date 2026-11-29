@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
+    LogScreenFile("SplashScreen.kt")
     val scale = remember { Animatable(0.6f) }
     val alpha = remember { Animatable(0f) }
     val ring = remember { Animatable(0f) }

@@ -1,21 +1,39 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Project specific ProGuard & R8 rules
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# ===================================================================
+# 1. Firebase & FCM (Cloud Messaging, Remote Config, Analytics, Firestore)
+# ===================================================================
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Keep FCM Service, Device Tracker, & Remote Config Manager
+-keep class com.oem.collagekmpapp.firebase.CollageMessagingService { *; }
+-keep class com.oem.collagekmpapp.firebase.DeviceTracker { *; }
+-keep class com.oem.collagekmpapp.firebase.RemoteConfigManager { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# ===================================================================
+# 2. Kotlin Multiplatform & Compose Runtime Metadata
+# ===================================================================
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+-keepclassmembers class * {
+    @androidx.compose.runtime.Composable *;
+}
+
+# ===================================================================
+# 3. App Data Models & Serialized Objects
+# ===================================================================
+-keep class com.oem.collagekmpapp.model.** { *; }
+-keep class com.oem.collagekmpapp.data.** { *; }
+-keep class com.oem.collagekmpapp.firebase.UpdateInfo { *; }
+
+# ===================================================================
+# 4. Image Loading (Coil 3)
+# ===================================================================
+-keep class coil3.** { *; }
+-dontwarn coil3.**
+
+# ===================================================================
+# 5. Stack Trace Line Numbers & Debugging Attributes
+# ===================================================================
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

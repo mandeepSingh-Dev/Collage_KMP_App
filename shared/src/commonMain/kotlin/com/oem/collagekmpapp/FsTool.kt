@@ -623,6 +623,7 @@ fun FreestyleEditorScreen(
     selectedPhotos: List<String>,
     onBack: () -> Unit
 ) {
+    LogScreenFile("FsTool.kt")
     val exporter = rememberFreestyleExporter()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }

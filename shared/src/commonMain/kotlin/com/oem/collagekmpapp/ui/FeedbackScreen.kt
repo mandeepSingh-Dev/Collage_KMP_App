@@ -33,6 +33,7 @@ fun FeedbackScreen(
     onBack: () -> Unit,
     onNavigate: (Screen) -> Unit
 ) {
+    com.oem.collagekmpapp.LogScreenFile("FeedbackScreen.kt")
     var selectedCategory by remember { mutableStateOf("Bad Result Quality") }
     var description by remember { mutableStateOf("") }
     var screenshotUri by remember { mutableStateOf<String?>(null) }

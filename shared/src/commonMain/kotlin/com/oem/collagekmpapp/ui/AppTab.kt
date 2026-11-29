@@ -54,9 +54,9 @@ fun AppBottomBar(
     modifier: Modifier = Modifier
 ) {
     val tabs = listOf(
-        Triple(AppTab.Home, Icons.Default.Home, "Home"),
-        Triple(AppTab.Creations, Icons.Default.GridView, "Creations"),
-        Triple(AppTab.Settings, Icons.Default.Settings, "Settings")
+        Triple(AppTab.Home, Icons.Default.Home, com.oem.collagekmpapp.AppStrings.get("tab_home")),
+        Triple(AppTab.Creations, Icons.Default.GridView, com.oem.collagekmpapp.AppStrings.get("tab_creations")),
+        Triple(AppTab.Settings, Icons.Default.Settings, com.oem.collagekmpapp.AppStrings.get("tab_settings"))
     )
     val barShape = RoundedCornerShape(32.dp)
     val pillShape = RoundedCornerShape(24.dp)

@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Collage Studio</string>
+    <string name="tab_home">Início</string>
+    <string name="tab_creations">Criações</string>
+    <string name="tab_settings">Configurações</string>
+    <string name="card_choose_gallery_title">Escolher da Galeria</string>
+    <string name="card_choose_gallery_subtitle">Selecione várias fotos para começar</string>
+    <string name="card_grid_collage_title">Colagem em Grade</string>
+    <string name="card_grid_collage_subtitle">Até 50 fotos</string>
+    <string name="card_freestyle_title">Colagem Estilo Livre</string>
+    <string name="card_freestyle_subtitle">Solte sua criatividade</string>
+    <string name="card_edit_photo_title">Editar Foto</string>
+    <string name="card_edit_photo_subtitle">Cortar, filtrar, desfocar e mais</string>
+    <string name="card_remove_bg_title">Remover Fundo</string>
+    <string name="card_remove_bg_subtitle">Apagar ou restaurar partes da foto</string>
+    <string name="card_creations_title">Minhas Criações</string>
+    <string name="card_creations_subtitle">Ver e compartilhar colagens salvas</string>
+    <string name="settings_title">Configurações</string>
+    <string name="setting_resolution">Resolução</string>
+    <string name="setting_save_path">Caminho de Salvamento</string>
+    <string name="setting_export_format">Formato de Exportação</string>
+    <string name="setting_add_watermark">Adicionar Marca d\'Água</string>
+    <string name="setting_select_language">Selecionar Idioma</string>
+    <string name="setting_app_theme">Tema do Aplicativo</string>
+    <string name="setting_clear_cache">Limpar Cache Temporário</string>
+    <string name="setting_reset_default">Restaurar Padrão</string>
+    <string name="export_title">Exportar e Compartilhar</string>
+    <string name="btn_save_to_gallery">Salvar na Galeria</string>
+</resources>

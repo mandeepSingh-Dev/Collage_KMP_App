@@ -39,6 +39,7 @@ fun LayoutSelectionScreen(
     onNavigate: (Screen) -> Unit,
     onBack: () -> Unit
 ) {
+    com.oem.collagekmpapp.LogScreenFile("LayoutSelectionScreen.kt")
     val count = selectedPhotos.size.coerceAtLeast(2)
 
     val layouts = remember(count) {

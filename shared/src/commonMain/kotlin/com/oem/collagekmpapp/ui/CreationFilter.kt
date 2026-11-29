@@ -144,6 +144,7 @@ fun CreationsScreen(
     savePath: String = "/Pictures/CollageStudio",
     onNavigate: (Screen) -> Unit
 ) {
+    com.oem.collagekmpapp.LogScreenFile("CreationFilter.kt")
     val repo = rememberCreationsRepository(savePath.trim('/'))
     val sharer = rememberImageSharer()
     val scope = rememberCoroutineScope()

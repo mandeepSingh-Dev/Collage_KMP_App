@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Collage Studio</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_creations">Créations</string>
+    <string name="tab_settings">Paramètres</string>
+    <string name="card_choose_gallery_title">Choisir dans la Galerie</string>
+    <string name="card_choose_gallery_subtitle">Sélectionnez plusieurs photos pour commencer</string>
+    <string name="card_grid_collage_title">Collage Grille</string>
+    <string name="card_grid_collage_subtitle">Jusqu\'à 50 photos</string>
+    <string name="card_freestyle_title">Collage Freestyle</string>
+    <string name="card_freestyle_subtitle">Libérez votre créativité</string>
+    <string name="card_edit_photo_title">Modifier Photo</string>
+    <string name="card_edit_photo_subtitle">Radrer, filtrer, flouter et plus</string>
+    <string name="card_remove_bg_title">Effacer l\'arrière-plan</string>
+    <string name="card_remove_bg_subtitle">Effacer ou restaurer des parties</string>
+    <string name="card_creations_title">Mes Créations</string>
+    <string name="card_creations_subtitle">Voir et partager les collages enregistrés</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="setting_resolution">Résolution</string>
+    <string name="setting_save_path">Chemin d\'enregistrement</string>
+    <string name="setting_export_format">Format d\'exportation</string>
+    <string name="setting_add_watermark">Ajouter un Filigrane</string>
+    <string name="setting_select_language">Choisir la langue</string>
+    <string name="setting_app_theme">Thème de l\'application</string>
+    <string name="setting_clear_cache">Vider le cache temporaire</string>
+    <string name="setting_reset_default">Réinitialiser par défaut</string>
+    <string name="export_title">Exporter &amp; Partager</string>
+    <string name="btn_save_to_gallery">Enregistrer dans la Galerie</string>
+</resources>

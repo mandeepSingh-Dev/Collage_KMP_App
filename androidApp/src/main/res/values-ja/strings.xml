@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">コラージュスタジオ</string>
+    <string name="tab_home">ホーム</string>
+    <string name="tab_creations">作品一覧</string>
+    <string name="tab_settings">設定</string>
+    <string name="card_choose_gallery_title">ギャラリーから選択</string>
+    <string name="card_choose_gallery_subtitle">複数枚の写真を選んでスタート</string>
+    <string name="card_grid_collage_title">グリッドコラージュ</string>
+    <string name="card_grid_collage_subtitle">最大50枚まで対応</string>
+    <string name="card_freestyle_title">フリースタイルコラージュ</string>
+    <string name="card_freestyle_subtitle">自由なレイアウトで作成</string>
+    <string name="card_edit_photo_title">写真を編集</string>
+    <string name="card_edit_photo_subtitle">切り抜き、フィルター、ぼかしなど</string>
+    <string name="card_remove_bg_title">背景を削除</string>
+    <string name="card_remove_bg_subtitle">写真の一部を消去または復元</string>
+    <string name="card_creations_title">マイ作品</string>
+    <string name="card_creations_subtitle">保存したコラージュの閲覧と共有</string>
+    <string name="settings_title">設定</string>
+    <string name="setting_resolution">解像度</string>
+    <string name="setting_save_path">保存先パス</string>
+    <string name="setting_export_format">保存フォーマット</string>
+    <string name="setting_add_watermark">透かし追加</string>
+    <string name="setting_select_language">言語を選択</string>
+    <string name="setting_app_theme">アプリのテーマ</string>
+    <string name="setting_clear_cache">一時キャッシュを削除</string>
+    <string name="setting_reset_default">初期設定に戻す</string>
+    <string name="export_title">エクスポートと共有</string>
+    <string name="btn_save_to_gallery">ギャラリーに保存</string>
+</resources>

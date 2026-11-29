@@ -797,6 +797,7 @@ fun SinglePhotoEditorScreen(
     photoUri: String,
     onBack: () -> Unit
 ) {
+    com.oem.collagekmpapp.LogScreenFile("SpTool.kt")
     val exporter = rememberSinglePhotoExporter()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }

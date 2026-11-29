@@ -56,6 +56,7 @@ fun SettingsScreen(
     selectedSavePath: String = DEFAULT_SAVE_PATH,
     onResetSavePath: () -> Unit = {}
 ) {
+    com.oem.collagekmpapp.LogScreenFile("SettingsScreen.kt")
     val scrollState = rememberScrollState()
 
     // Settings states -> GLOBAL (AppSettings is persisted and read by every export screen)
@@ -101,7 +102,7 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             Box(modifier = Modifier.background(NeuColors.Surface)) {
-                NeuTopBar(title = "Settings", onBack = { onNavigate(Screen.Home) })
+                NeuTopBar(title = com.oem.collagekmpapp.AppStrings.get("settings_title"), onBack = { onNavigate(Screen.Home) })
             }
         },
         containerColor = NeuColors.Surface,
@@ -117,33 +118,33 @@ fun SettingsScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Section 1: Export & Storage
-            SettingsSectionHeader("Export & Storage")
+            SettingsSectionHeader(com.oem.collagekmpapp.AppStrings.get("section_export_storage"))
             Spacer(modifier = Modifier.height(8.dp))
             SettingsCard {
                 SettingsRow(
                     icon = Icons.Default.PhotoSizeSelectLarge,
-                    title = "Resolution",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_resolution"),
                     subtitle = selectedResolution,
                     onClick = { showResolutionSheet = true }
                 )
                 HorizontalDivider(color = settingsDividerColor, thickness = 1.dp)
                 SettingsRow(
                     icon = Icons.Default.FolderOpen,
-                    title = "Save Path",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_save_path"),
                     subtitle = selectedSavePath,
                     onClick = { onNavigate(Screen.SavePath(selectedSavePath)) }
                 )
                 HorizontalDivider(color = settingsDividerColor, thickness = 1.dp)
                 SettingsRow(
                     icon = Icons.Default.FilePresent,
-                    title = "Export Format",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_export_format"),
                     subtitle = exportFormat,
                     onClick = { showFormatSheet = true }
                 )
                 HorizontalDivider(color = settingsDividerColor, thickness = 1.dp)
                 SettingsSwitchRow(
                     icon = Icons.Default.WaterDrop,
-                    title = "Add Watermark",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_add_watermark"),
                     subtitle = if (watermarkEnabled) "Stamp: ${AppSettings.watermarkStamp}" else "Watermark exported creations",
                     checked = watermarkEnabled,
                     onCheckedChange = { AppSettings.updateWatermark(it) }
@@ -172,26 +173,26 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Section 2: Preferences & Appearance
-            SettingsSectionHeader("Preferences & Appearance")
+            SettingsSectionHeader(com.oem.collagekmpapp.AppStrings.get("section_preferences"))
             Spacer(modifier = Modifier.height(8.dp))
             SettingsCard {
                 SettingsRow(
                     icon = Icons.Default.Language,
-                    title = "Select Language",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_select_language"),
                     subtitle = selectedLanguage,
                     onClick = { showLanguageSheet = true }
                 )
                 HorizontalDivider(color = settingsDividerColor, thickness = 1.dp)
                 SettingsRow(
                     icon = Icons.Default.DarkMode,
-                    title = "App Theme",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_app_theme"),
                     subtitle = themeMode,
                     onClick = { showThemeSheet = true }
                 )
                 HorizontalDivider(color = settingsDividerColor, thickness = 1.dp)
                 SettingsRow(
                     icon = Icons.Default.CleaningServices,
-                    title = "Clear Temp Cache",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_clear_cache"),
                     subtitle = cacheSize,
                     onClick = { showClearedSnackbar = true }
                 )
@@ -200,26 +201,26 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Section 3: Support & Legal
-            SettingsSectionHeader("Support & Legal")
+            SettingsSectionHeader(com.oem.collagekmpapp.AppStrings.get("section_support_legal"))
             Spacer(modifier = Modifier.height(8.dp))
             SettingsCard {
                 SettingsRow(
                     icon = Icons.Default.Feedback,
-                    title = "Feedback",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_feedback"),
                     subtitle = null,
                     onClick = { onNavigate(Screen.Feedback) }
                 )
                 HorizontalDivider(color = settingsDividerColor, thickness = 1.dp)
                 SettingsRow(
                     icon = Icons.Default.Description,
-                    title = "Terms of Use",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_terms"),
                     subtitle = null,
                     onClick = {}
                 )
                 HorizontalDivider(color = settingsDividerColor, thickness = 1.dp)
                 SettingsRow(
                     icon = Icons.Default.PrivacyTip,
-                    title = "Privacy Policy",
+                    title = com.oem.collagekmpapp.AppStrings.get("setting_privacy"),
                     subtitle = null,
                     onClick = {}
                 )

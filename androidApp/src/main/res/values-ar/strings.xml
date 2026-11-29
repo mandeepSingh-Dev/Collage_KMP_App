@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">كولاج ستوديو</string>
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_creations">إبداعاتي</string>
+    <string name="tab_settings">الإعدادات</string>
+    <string name="card_choose_gallery_title">اختر من المعرض</string>
+    <string name="card_choose_gallery_subtitle">حدد صورًا متعددة للبدء</string>
+    <string name="card_grid_collage_title">تجميع شبكي</string>
+    <string name="card_grid_collage_subtitle">حتى 50 صورة</string>
+    <string name="card_freestyle_title">تجميع حر</string>
+    <string name="card_freestyle_subtitle">أطلق العنان لإبداعك</string>
+    <string name="card_edit_photo_title">تعديل الصورة</string>
+    <string name="card_edit_photo_subtitle">قص، فلاتر، تمويه والمزيد</string>
+    <string name="card_remove_bg_title">إزالة الخلفية</string>
+    <string name="card_remove_bg_subtitle">مسح أو استعادة أجزاء من الصورة</string>
+    <string name="card_creations_title">إبداعاتي</string>
+    <string name="card_creations_subtitle">عرض ومشاركة التصاميم المحفوظة</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="setting_resolution">الدقة</string>
+    <string name="setting_save_path">مسار الحفظ</string>
+    <string name="setting_export_format">صيغة التصدير</string>
+    <string name="setting_add_watermark">إضافة علامة مائية</string>
+    <string name="setting_select_language">اختر اللغة</string>
+    <string name="setting_app_theme">مظهر التطبيق</string>
+    <string name="setting_clear_cache">مسح التخزين المؤقت</string>
+    <string name="setting_reset_default">إعادة الضبط الافتراضي</string>
+    <string name="export_title">تصدير ومشاركة</string>
+    <string name="btn_save_to_gallery">حفظ في المعرض</string>
+</resources>

@@ -154,6 +154,7 @@ fun CollageEditorScreen(
     /** Optional themed template: its gradient, spacing, filter, text and decorations are applied up front. */
     templateId: String? = null
 ) {
+    com.oem.collagekmpapp.LogScreenFile("CollageEditorScreen.kt")
     // photos currently shown in the grid boxes (starts as the picked photos; "Replace photo" swaps entries)
     var currentPhotos by remember(selectedPhotos) { mutableStateOf(selectedPhotos) }
     val template = remember(templateId) { com.oem.collagekmpapp.data.TemplateRepository.byId(templateId) }

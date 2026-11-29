@@ -43,6 +43,7 @@ fun SavePathScreen(
     onBack: () -> Unit,
     onSelect: (String) -> Unit
 ) {
+    com.oem.collagekmpapp.LogScreenFile("SavePathScreen.kt")
     val folders = remember { mutableStateListOf(
         SaveFolder("CollageStudio (Default)", "Pictures/$COMMON_FOLDER_NAME • Default", icon = true),
         SaveFolder("DCIM", "Camera & media storage"),

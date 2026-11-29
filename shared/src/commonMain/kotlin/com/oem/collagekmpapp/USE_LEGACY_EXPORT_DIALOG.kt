@@ -65,6 +65,7 @@ fun UnifiedExportScreen(
     previewWidth: Dp = 220.dp,
     preview: @Composable BoxScope.() -> Unit
 ) {
+    LogScreenFile("USE_LEGACY_EXPORT_DIALOG.kt")
     val sharer = rememberImageSharer()
     val openGallery = rememberGalleryOpener()
     val resolveSaved = rememberSavedImageResolver()

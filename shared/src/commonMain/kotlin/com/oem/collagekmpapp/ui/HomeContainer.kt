@@ -9,6 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.oem.collagekmpapp.LightThemeIsland
+import com.oem.collagekmpapp.LogScreenFile
 import com.oem.collagekmpapp.NeuColors
 import com.oem.collagekmpapp.model.Screen
 
@@ -20,6 +21,7 @@ fun HomeContainer(
     shortcutAction: String? = null,
     onShortcutActionConsumed: () -> Unit = {}
 ) {
+    LogScreenFile("HomeContainer.kt")
     var currentTab by remember { mutableStateOf(AppTab.Home) }
 
     LaunchedEffect(shortcutAction) {

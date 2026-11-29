@@ -97,6 +97,13 @@ fun App(
         val keyValueStore = rememberKeyValueStore()
         remember(keyValueStore) { AppSettings.attach(keyValueStore); true }
         SyncNeuSystemTheme()   // keeps NeuColors' "System" theme in sync with the OS (from the theme update)
+        SyncStatusBarsTheme(NeuColors.isDark) // Status bar content is WHITE in dark mode, BLACK in light mode
+
+        // Runtime Push Notification Permission check for Android 13+ (API 33)
+        com.oem.collagekmpapp.firebase.RequestNotificationPermissionEffect()
+
+        // Checks Firebase Remote Config for force updates (non-dismissible dialog if required)
+        com.oem.collagekmpapp.firebase.ForceUpdateCheck()
 
         var selectedSavePath by remember { mutableStateOf("/Pictures/CollageStudio") }
         val backStack = remember { mutableStateListOf<Screen>(Screen.Splash) }

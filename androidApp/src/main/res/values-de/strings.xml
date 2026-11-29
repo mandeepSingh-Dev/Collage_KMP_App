@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Collage Studio</string>
+    <string name="tab_home">Startseite</string>
+    <string name="tab_creations">Kreationen</string>
+    <string name="tab_settings">Einstellungen</string>
+    <string name="card_choose_gallery_title">Aus Galerie auswählen</string>
+    <string name="card_choose_gallery_subtitle">Wählen Sie mehrere Fotos aus</string>
+    <string name="card_grid_collage_title">Raster-Collage</string>
+    <string name="card_grid_collage_subtitle">Bis zu 50 Fotos</string>
+    <string name="card_freestyle_title">Freistil-Collage</string>
+    <string name="card_freestyle_subtitle">Kreativität freien Lauf lassen</string>
+    <string name="card_edit_photo_title">Foto bearbeiten</string>
+    <string name="card_edit_photo_subtitle">Zuschneiden, Filtern, Weichzeichnen</string>
+    <string name="card_remove_bg_title">Hintergrund entfernen</string>
+    <string name="card_remove_bg_subtitle">Teile des Fotos löschen</string>
+    <string name="card_creations_title">Meine Kreationen</string>
+    <string name="card_creations_subtitle">Gespeicherte Collagen anzeigen</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="setting_resolution">Auflösung</string>
+    <string name="setting_save_path">Speicherpfad</string>
+    <string name="setting_export_format">Exportformat</string>
+    <string name="setting_add_watermark">Wasserzeichen hinzufügen</string>
+    <string name="setting_select_language">Sprache auswählen</string>
+    <string name="setting_app_theme">App-Design</string>
+    <string name="setting_clear_cache">Temporären Cache leeren</string>
+    <string name="setting_reset_default">Auf Standard zurücksetzen</string>
+    <string name="export_title">Exportieren &amp; Teilen</string>
+    <string name="btn_save_to_gallery">In Galerie speichern</string>
+</resources>

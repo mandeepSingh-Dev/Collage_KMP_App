@@ -76,6 +76,7 @@ private val OnbPages = listOf(
 
 @Composable
 fun OnboardingScreen(onFinished: () -> Unit) {
+    LogScreenFile("ONBOARDING_DONE_KEY.kt")
     val pager = rememberPagerState { OnbPages.size }
     val scope = rememberCoroutineScope()
     val last = pager.currentPage == OnbPages.lastIndex

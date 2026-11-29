@@ -67,6 +67,7 @@ fun ExportShareScreen(
     onBack: () -> Unit,
     onCreateAnother: () -> Unit
 ) {
+    com.oem.collagekmpapp.LogScreenFile("ExportShareScreen.kt")
     val sharer = rememberImageSharer()
 
     val resolvedProject = remember(
