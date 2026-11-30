@@ -436,7 +436,7 @@ fun PremiumForceUpdateDialog(
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = if (isForced) "REQUIRED UPDATE" else "NEW UPDATE AVAILABLE",
+                            text = if (isForced) com.oem.collagekmpapp.AppStrings.get("update_required") else com.oem.collagekmpapp.AppStrings.get("new_version_available"),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.sp,
@@ -448,7 +448,7 @@ fun PremiumForceUpdateDialog(
 
                     // Title
                     Text(
-                        text = "New Version Available",
+                        text = com.oem.collagekmpapp.AppStrings.get("new_version_available"),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF0F172A),
@@ -548,7 +548,7 @@ fun PremiumForceUpdateDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Update Now",
+                                text = com.oem.collagekmpapp.AppStrings.get("btn_update_now"),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -570,7 +570,7 @@ fun PremiumForceUpdateDialog(
                             .padding(horizontal = 16.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = if (isForced) "Exit App" else "Maybe Later",
+                            text = if (isForced) com.oem.collagekmpapp.AppStrings.get("btn_exit_app") else com.oem.collagekmpapp.AppStrings.get("btn_maybe_later"),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF94A3B8)

@@ -48,10 +48,10 @@ fun FeedbackScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Send Feedback", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A)) },
+                title = { Text(com.oem.collagekmpapp.AppStrings.get("feedback_title"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF0F172A))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.oem.collagekmpapp.AppStrings.get("back"), tint = Color(0xFF0F172A))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF8FAFC))
@@ -108,11 +108,11 @@ fun FeedbackScreen(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Description", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                Text(com.oem.collagekmpapp.AppStrings.get("feedback_description"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it; submitted = false },
-                    placeholder = { Text("Tell us what happened or share your ideas...", color = Color(0xFF94A3B8), fontSize = 13.sp) },
+                    placeholder = { Text(com.oem.collagekmpapp.AppStrings.get("feedback_placeholder"), color = Color(0xFF94A3B8), fontSize = 13.sp) },
                     modifier = Modifier.fillMaxWidth().height(150.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -131,7 +131,7 @@ fun FeedbackScreen(
                 ) {
                     Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color(0xFF475569))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (screenshotUri == null) "Attach Screenshot" else "Screenshot attached", fontSize = 11.sp, color = Color(0xFF334155))
+                    Text(if (screenshotUri == null) com.oem.collagekmpapp.AppStrings.get("feedback_attach_screenshot") else "Screenshot attached", fontSize = 11.sp, color = Color(0xFF334155))
                 }
                 screenshotUri?.let {
                     Text("Screenshot attached", fontSize = 11.sp, color = Color(0xFF16A34A))
@@ -141,7 +141,7 @@ fun FeedbackScreen(
             Spacer(Modifier.weight(1f))
 
             if (submitted) {
-                Text("Thanks for your feedback.", color = Color(0xFF16A34A), fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Text(com.oem.collagekmpapp.AppStrings.get("feedback_submitted"), color = Color(0xFF16A34A), fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             }
             Button(
                 onClick = {
@@ -153,7 +153,7 @@ fun FeedbackScreen(
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB))
             ) {
-                Text(if (submitted) "Feedback Submitted" else "Submit Feedback", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(if (submitted) com.oem.collagekmpapp.AppStrings.get("feedback_submitted") else com.oem.collagekmpapp.AppStrings.get("btn_submit_feedback"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
     }

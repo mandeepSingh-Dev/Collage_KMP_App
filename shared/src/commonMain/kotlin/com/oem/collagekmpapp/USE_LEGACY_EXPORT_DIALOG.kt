@@ -69,6 +69,8 @@ fun UnifiedExportScreen(
     val sharer = rememberImageSharer()
     val openGallery = rememberGalleryOpener()
     val resolveSaved = rememberSavedImageResolver()
+    val keyValueStore = rememberKeyValueStore()
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
 
     // defaults come from the global Settings
     var longSide by remember { mutableStateOf(AppSettings.longSide) }
@@ -85,6 +87,7 @@ fun UnifiedExportScreen(
     var isExporting by remember { mutableStateOf(false) }
     var exportError by remember { mutableStateOf<String?>(null) }
     var exportedUri by remember { mutableStateOf<String?>(null) }
+    var showReviewDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -439,6 +442,16 @@ fun UnifiedExportScreen(
                                         exportedUri = uri
                                         isSavedToGallery = true
                                         openGallery(uri)
+
+                                        // Increment successful export count
+                                        val prevCount = keyValueStore.getString("app_successful_export_count", "0").toIntOrNull() ?: 0
+                                        val newCount = prevCount + 1
+                                        keyValueStore.putString("app_successful_export_count", newCount.toString())
+
+                                        // Prompt for App Review on 3rd export, 6th export, 9th export, etc.
+                                        if (com.oem.collagekmpapp.ui.shouldShowExportReviewDialog(newCount)) {
+                                            showReviewDialog = true
+                                        }
                                     },
                                     onFailure = { exportError = it.message ?: "Export failed" }
                                 )
@@ -494,6 +507,24 @@ fun UnifiedExportScreen(
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        // App Review Prompt Dialog (Triggers after successful 3rd, 6th, 9th export, etc.)
+        if (showReviewDialog) {
+            com.oem.collagekmpapp.ui.AppReviewDialog(
+                onDismiss = { showReviewDialog = false },
+                onRateOnPlayStore = {
+                    showReviewDialog = false
+                    try {
+                        uriHandler.openUri(com.oem.collagekmpapp.ui.PLAY_STORE_MARKET_URL)
+                    } catch (_: Exception) {
+                        try {
+                            uriHandler.openUri(com.oem.collagekmpapp.ui.PLAY_STORE_WEB_URL)
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
+            )
         }
     }
 }

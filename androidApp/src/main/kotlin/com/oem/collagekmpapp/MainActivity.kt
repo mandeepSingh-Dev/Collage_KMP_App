@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        initFirebaseAppCheck()
         publishDynamicShortcuts()
         com.oem.collagekmpapp.firebase.DeviceTracker.trackDeviceDetails(this)
 
@@ -168,6 +169,25 @@ class MainActivity : ComponentActivity() {
             contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } catch (_: SecurityException) {
             // provider doesn't support persistable grants -> the temporary activity grant still applies
+        }
+    }
+
+    private fun initFirebaseAppCheck() {
+        try {
+            com.google.firebase.FirebaseApp.initializeApp(this)
+            val appCheck = com.google.firebase.appcheck.FirebaseAppCheck.getInstance()
+            val isDebug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+            if (isDebug) {
+                appCheck.installAppCheckProviderFactory(
+                    com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory.getInstance()
+                )
+            } else {
+                appCheck.installAppCheckProviderFactory(
+                    com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory.getInstance()
+                )
+            }
+        } catch (_: Exception) {
+            // Fallback if App Check initialization fails
         }
     }
 

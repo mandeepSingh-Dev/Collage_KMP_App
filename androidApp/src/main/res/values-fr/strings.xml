@@ -1,29 +1,109 @@
 <resources>
+    <!-- App & Dynamic Shortcuts -->
     <string name="app_name">Collage Studio</string>
-    <string name="tab_home">Accueil</string>
-    <string name="tab_creations">Créations</string>
-    <string name="tab_settings">Paramètres</string>
-    <string name="card_choose_gallery_title">Choisir dans la Galerie</string>
-    <string name="card_choose_gallery_subtitle">Sélectionnez plusieurs photos pour commencer</string>
-    <string name="card_grid_collage_title">Collage Grille</string>
-    <string name="card_grid_collage_subtitle">Jusqu\'à 50 photos</string>
-    <string name="card_freestyle_title">Collage Freestyle</string>
-    <string name="card_freestyle_subtitle">Libérez votre créativité</string>
-    <string name="card_edit_photo_title">Modifier Photo</string>
-    <string name="card_edit_photo_subtitle">Radrer, filtrer, flouter et plus</string>
-    <string name="card_remove_bg_title">Effacer l\'arrière-plan</string>
-    <string name="card_remove_bg_subtitle">Effacer ou restaurer des parties</string>
-    <string name="card_creations_title">Mes Créations</string>
-    <string name="card_creations_subtitle">Voir et partager les collages enregistrés</string>
-    <string name="settings_title">Paramètres</string>
-    <string name="setting_resolution">Résolution</string>
-    <string name="setting_save_path">Chemin d\'enregistrement</string>
-    <string name="setting_export_format">Format d\'exportation</string>
-    <string name="setting_add_watermark">Ajouter un Filigrane</string>
-    <string name="setting_select_language">Choisir la langue</string>
-    <string name="setting_app_theme">Thème de l\'application</string>
-    <string name="setting_clear_cache">Vider le cache temporaire</string>
-    <string name="setting_reset_default">Réinitialiser par défaut</string>
-    <string name="export_title">Exporter &amp; Partager</string>
-    <string name="btn_save_to_gallery">Enregistrer dans la Galerie</string>
+    <string name="shortcut_grid_collage_short">New Grid Collage</string>
+    <string name="shortcut_grid_collage_long">Start a new Grid Collage</string>
+    <string name="shortcut_freestyle_short">Freestyle Canvas</string>
+    <string name="shortcut_freestyle_long">Create a Freestyle Canvas collage</string>
+    <string name="shortcut_resume_draft_short">Resume Last Draft</string>
+    <string name="shortcut_resume_draft_long">View My Creations &amp; Drafts</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_creations">Creations</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Home Cards & Sections -->
+    <string name="card_choose_gallery_title">Choose from Gallery</string>
+    <string name="card_choose_gallery_subtitle">Select multiple photos to start</string>
+    <string name="card_grid_collage_title">Grid Collage</string>
+    <string name="card_grid_collage_subtitle">Up to 50 photos</string>
+    <string name="card_freestyle_title">Freestyle Collage</string>
+    <string name="card_freestyle_subtitle">Unleash creativity with freeform layout</string>
+    <string name="card_edit_photo_title">Edit Photo</string>
+    <string name="card_edit_photo_subtitle">Crop, filter, blur, draw &amp; more</string>
+    <string name="card_remove_bg_title">Remove Background</string>
+    <string name="card_remove_bg_subtitle">Erase or restore parts of your photo</string>
+    <string name="card_creations_title">My Creations</string>
+    <string name="card_creations_subtitle">View &amp; share your saved collages</string>
+    <string name="section_templates_title">Themed Templates</string>
+    <string name="section_templates_subtitle">Christmas, New Year, Birthday, Love &amp; Story presets</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="section_export_storage">Export &amp; Storage</string>
+    <string name="setting_resolution">Resolution</string>
+    <string name="setting_save_path">Save Path</string>
+    <string name="setting_export_format">Export Format</string>
+    <string name="setting_add_watermark">Add Watermark</string>
+    <string name="setting_add_watermark_sub">Watermark exported creations</string>
+    <string name="section_preferences">Preferences &amp; Appearance</string>
+    <string name="setting_select_language">Select Language</string>
+    <string name="setting_app_theme">App Theme</string>
+    <string name="setting_clear_cache">Clear Temp Cache</string>
+    <string name="section_support_legal">Support &amp; Legal</string>
+    <string name="setting_feedback">Feedback</string>
+    <string name="setting_terms">Terms of Use</string>
+    <string name="setting_privacy">Privacy Policy</string>
+    <string name="setting_reset_default">Reset to Default</string>
+
+    <!-- Onboarding Screen -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_title_1">Stunning Grid &amp; Template Collages</string>
+    <string name="onboarding_body_1">Choose from hundreds of grids and themed templates, then drag any edge to resize every box.</string>
+    <string name="onboarding_title_2">Unleash Freestyle Creativity</string>
+    <string name="onboarding_body_2">Place, rotate and layer photos, stickers and text anywhere on the canvas. No rules, no grid.</string>
+    <string name="onboarding_title_3">AI Background Removal &amp; Pro Edits</string>
+    <string name="onboarding_body_3">Cut out subjects with precision, then polish with filters, selective edits, lens blur and more.</string>
+
+    <!-- Export & Share -->
+    <string name="export_title">Export &amp; Share</string>
+    <string name="export_settings">Export Settings</string>
+    <string name="export_quality_presets">Quality Presets</string>
+    <string name="export_format_toggle">Format Toggle</string>
+    <string name="export_fast_share">Fast Share</string>
+    <string name="btn_save_to_gallery">Save to Gallery</string>
+    <string name="btn_saving">Exporting High-Res Image...</string>
+    <string name="btn_open_in_gallery">Open in Gallery</string>
+    <string name="saved_success">Saved to Gallery!</string>
+    <string name="copy_link">Copy Link</string>
+    <string name="copy">Copy</string>
+    <string name="link_copied">Link copied to clipboard!</string>
+    <string name="export_failed">Export failed</string>
+    <string name="add_watermark">Add Watermark</string>
+    <string name="add_watermark_sub">Small label in the corner</string>
+
+    <!-- App Review & Force Update Dialogs -->
+    <string name="review_title">Enjoying Collage Studio?</string>
+    <string name="review_message">Your rating helps us bring you fresh collage layouts, new filters, and faster exports!</string>
+    <string name="btn_rate_on_play_store">Rate on Google Play</string>
+    <string name="btn_maybe_later">Maybe Later</string>
+    <string name="update_required">REQUIRED UPDATE</string>
+    <string name="new_version_available">NEW UPDATE AVAILABLE</string>
+    <string name="btn_update_now">Update Now</string>
+    <string name="btn_exit_app">Exit App</string>
+
+    <!-- Feedback Screen -->
+    <string name="feedback_title">Feedback &amp; Support</string>
+    <string name="feedback_category">Category</string>
+    <string name="feedback_description">Description</string>
+    <string name="feedback_placeholder">Tell us what happened or how we can improve Collage Studio...</string>
+    <string name="feedback_attach_screenshot">Attach Screenshot (Optional)</string>
+    <string name="btn_submit_feedback">Submit Feedback</string>
+    <string name="feedback_submitted">Thank you! Your feedback has been submitted.</string>
+
+    <!-- Common Actions & Messages -->
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="home">Home</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="share">Share</string>
+    <string name="apply">Apply</string>
+    <string name="reset">Reset</string>
+    <string name="loading">Loading...</string>
+    <string name="select_photos">Select Photos</string>
 </resources>

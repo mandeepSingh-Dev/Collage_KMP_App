@@ -100,6 +100,7 @@ private data class MinimalTokens(
 
 @Composable
 private fun rememberMinimalTokens(isDark: Boolean): MinimalTokens = remember(isDark) {
+
     if (isDark) {
         MinimalTokens(
             surface = Color.White.copy(alpha = 0.05f),

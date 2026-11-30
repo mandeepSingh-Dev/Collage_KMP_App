@@ -57,6 +57,7 @@ kotlin {
             implementation("io.coil-kt.coil3:coil-compose:3.6.3")
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation("io.github.alexzhirkevich:compottie:2.3.3")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
