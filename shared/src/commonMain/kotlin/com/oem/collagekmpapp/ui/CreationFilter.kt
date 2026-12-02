@@ -67,6 +67,8 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import coil3.compose.SubcomposeAsyncImage
 import com.oem.collagekmpapp.BackHandler
+import com.oem.collagekmpapp.NeuColors
+import com.oem.collagekmpapp.SyncNeuSystemTheme
 import com.oem.collagekmpapp.data.CreationDateRange
 import com.oem.collagekmpapp.data.CreationProject
 import com.oem.collagekmpapp.data.ProjectEditor
@@ -87,18 +89,33 @@ import kotlin.math.roundToInt
 // commonMain/kotlin/com/oem/collagekmpapp/ui/CreationsScreen.kt
 
 // Neumorphic palette: a soft blue-grey screen with slightly lighter, raised cards.
-private val NeuBg = Color(0xFFEEF1F6)
-private val NeuCard = Color(0xFFF5F7FA)
+// Theme-aware: Light returns exactly the original colours, Dark the NeuColors tokens.
+// (Getters read NeuColors.isDark, a snapshot state -> the screen recomposes when the theme changes.)
+private val NeuBg: Color get() = if (NeuColors.isDark) NeuColors.Background else Color(0xFFEEF1F6)
+private val NeuCard: Color get() = if (NeuColors.isDark) NeuColors.Surface else Color(0xFFF5F7FA)
+
+/** Headings / main text (light value passed in = the original colour). */
+private fun cPrimary(light: Color): Color = if (NeuColors.isDark) NeuColors.TextPrimary else light
+/** Secondary text and icons. */
+private fun cSecondary(light: Color): Color = if (NeuColors.isDark) NeuColors.TextSecondary else light
+/** Sunken placeholders / badges (light: #E2E8F0, #F1F1F1). */
+private fun cSunken(light: Color): Color = if (NeuColors.isDark) Color.White.copy(alpha = 0.08f) else light
+/** Dividers and disabled tints. */
+private fun cLine(light: Color): Color = if (NeuColors.isDark) Color.White.copy(alpha = 0.14f) else light
+/** Top-left "light" of a raised neumorphic surface (light: White). */
+private fun cHighlight(light: Color): Color = if (NeuColors.isDark) Color.White.copy(alpha = 0.06f) else light
 
 /** Raised neumorphic surface: soft ambient + spot shadow and a faint light edge on the top-left. */
 private fun Modifier.neuRaised(shape: Shape, elevation: Dp = 4.dp): Modifier = this
     .shadow(
         elevation = elevation, shape = shape,
-        ambientColor = Color(0xFFCBD5E1), spotColor = Color(0xFF94A3B8)
+        ambientColor = if (NeuColors.isDark) Color.Black else Color(0xFFCBD5E1),
+        spotColor = if (NeuColors.isDark) Color.Black else Color(0xFF94A3B8)
     )
     .border(
         1.dp,
-        Brush.linearGradient(listOf(Color.White, Color(0x00FFFFFF), Color(0x33CBD5E1))),
+        if (NeuColors.isDark) Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), Color(0x00FFFFFF), Color(0x00FFFFFF)))
+        else Brush.linearGradient(listOf(Color.White, Color(0x00FFFFFF), Color(0x33CBD5E1))),
         shape
     )
 
@@ -145,6 +162,8 @@ fun CreationsScreen(
     onNavigate: (Screen) -> Unit
 ) {
     com.oem.collagekmpapp.LogScreenFile("CreationFilter.kt")
+    // keeps NeuColors' "System" theme in sync with the OS -> this screen follows Light / Dark
+    SyncNeuSystemTheme()
     val repo = rememberCreationsRepository(savePath.trim('/'))
     val sharer = rememberImageSharer()
     val scope = rememberCoroutineScope()
@@ -213,11 +232,12 @@ fun CreationsScreen(
     }
     BackHandler(enabled = isBatchMode && LocalIsTopScreen.current) { exitBatch() }
 
+    // same flow as "Choose from Gallery" on Home: 1 photo -> editor with the full-frame layout, 2+ -> layout selection
     val createPicker = rememberGalleryPicker { uris ->
-        if (uris.size < 2) {
-            scope.launch { snackbar.showSnackbar("Select at least 2 photos to create a collage.") }
-        } else {
-            onNavigate(Screen.LayoutSelection(uris))
+        when {
+            uris.isEmpty() -> Unit   // picker cancelled -> stay here
+            uris.size == 1 -> onNavigate(Screen.Editor(layoutId = "l1_full", selectedPhotos = uris))
+            else -> onNavigate(Screen.LayoutSelection(uris))
         }
     }
 
@@ -287,6 +307,10 @@ fun CreationsScreen(
                                     singleLine = true,
                                     placeholder = { Text("Search by file name") },
                                     colors = TextFieldDefaults.colors(
+                                        focusedTextColor = cPrimary(MaterialTheme.colorScheme.onSurface),
+                                        unfocusedTextColor = cPrimary(MaterialTheme.colorScheme.onSurface),
+                                        focusedPlaceholderColor = cSecondary(MaterialTheme.colorScheme.onSurfaceVariant),
+                                        unfocusedPlaceholderColor = cSecondary(MaterialTheme.colorScheme.onSurfaceVariant),
                                         focusedContainerColor = Color.Transparent,
                                         unfocusedContainerColor = Color.Transparent,
                                         focusedIndicatorColor = Color.Transparent,
@@ -296,11 +320,11 @@ fun CreationsScreen(
                                 )
                             } else {
                                 Column {
-                                    Text("My Creations", fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1E293B), letterSpacing = (-0.3).sp)
+                                    Text("My Creations", fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = cPrimary(Color(0xFF1E293B)), letterSpacing = (-0.3).sp)
                                     if (items.isNotEmpty()) {
                                         Text(
                                             if (items.size == 1) "1 creation" else "${items.size} creations",
-                                            fontSize = 11.sp, color = Color(0xFF94A3B8)
+                                            fontSize = 11.sp, color = cSecondary(Color(0xFF94A3B8))
                                         )
                                     }
                                 }
@@ -318,10 +342,15 @@ fun CreationsScreen(
                                 IconButton(onClick = { sortMenuOpen = true }) {
                                     Icon(Icons.AutoMirrored.Filled.Sort, "Sort")
                                 }
-                                DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                                DropdownMenu(
+                                    expanded = sortMenuOpen,
+                                    onDismissRequest = { sortMenuOpen = false },
+                                    // Dark: NeuColors.Surface menu; Light: unchanged Material default
+                                    modifier = if (NeuColors.isDark) Modifier.background(NeuColors.Surface) else Modifier
+                                ) {
                                     CreationSort.entries.forEach { s ->
                                         DropdownMenuItem(
-                                            text = { Text(s.label) },
+                                            text = { Text(s.label, color = cPrimary(Color.Unspecified)) },
                                             leadingIcon = {
                                                 if (sort == s) Icon(Icons.Default.Check, null)
                                                 else Spacer(Modifier.size(24.dp))
@@ -352,7 +381,7 @@ fun CreationsScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.DateRange, contentDescription = "Date range", tint = Color(0xFF94A3B8), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.DateRange, contentDescription = "Date range", tint = cSecondary(Color(0xFF94A3B8)), modifier = Modifier.size(16.dp))
                     CreationDateRange.entries.forEach { r ->
                         MinimalFilterPill(label = r.label, selected = dateRange == r, onClick = { dateRange = r })
                     }
@@ -427,11 +456,11 @@ fun CreationsScreen(
                 ) {
                     AsyncImage(
                         model = c.uri, contentDescription = null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFE2E8F0))
+                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(cSunken(Color(0xFFE2E8F0)))
                     )
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(c.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(c.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = cPrimary(Color.Unspecified), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             listOfNotNull(
                                 c.kind.label,
@@ -439,11 +468,11 @@ fun CreationsScreen(
                                 formatSize(c.sizeBytes).ifEmpty { null },
                                 if (c.width > 0 && c.height > 0) "${c.width}×${c.height}" else null
                             ).joinToString(" · "),
-                            fontSize = 11.sp, color = Color(0xFF64748B)
+                            fontSize = 11.sp, color = cSecondary(Color(0xFF64748B))
                         )
                     }
                 }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp, color = Color(0xFFE5E7EB))
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp, color = cLine(Color(0xFFE5E7EB)))
                 if (c.projectJson != null) {
                     SheetAction(Icons.Default.EditNote, "Re-edit Project", tint = Color(0xFF2563EB)) {
                         sheetFor = null; reEdit(c)
@@ -557,10 +586,10 @@ private fun BatchActionBar(
     TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = NeuBg),
         navigationIcon = {
-            IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Exit selection") }
+            IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Exit selection", tint = cPrimary(LocalContentColor.current)) }
         },
         title = {
-            Text("$selectedCount selected", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1E293B))
+            Text("$selectedCount selected", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = cPrimary(Color(0xFF1E293B)))
         },
         actions = {
             TextButton(onClick = { onToggleSelectAll(!allVisibleSelected) }) {
@@ -570,10 +599,10 @@ private fun BatchActionBar(
                 )
             }
             IconButton(onClick = onShare, enabled = selectedCount > 0) {
-                Icon(Icons.Default.Share, "Share selected", tint = if (selectedCount > 0) Color(0xFF2563EB) else Color(0xFFCBD5E1))
+                Icon(Icons.Default.Share, "Share selected", tint = if (selectedCount > 0) Color(0xFF2563EB) else cLine(Color(0xFFCBD5E1)))
             }
             IconButton(onClick = onDelete, enabled = selectedCount > 0) {
-                Icon(Icons.Default.Delete, "Delete selected", tint = if (selectedCount > 0) Color(0xFFDC2626) else Color(0xFFCBD5E1))
+                Icon(Icons.Default.Delete, "Delete selected", tint = if (selectedCount > 0) Color(0xFFDC2626) else cLine(Color(0xFFCBD5E1)))
             }
         }
     )
@@ -589,7 +618,7 @@ private fun CreationThumb(creation: Creation, onClick: () -> Unit) {
         Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFF1F1F1))
+            .background(cSunken(Color(0xFFF1F1F1)))
             .clickable(onClick = onClick)
     ) {
         SubcomposeAsyncImage(
@@ -644,7 +673,7 @@ private fun CreationCard(
     ) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f)
-                .clip(RoundedCornerShape(14.dp)).background(Color(0xFFE2E8F0))
+                .clip(RoundedCornerShape(14.dp)).background(cSunken(Color(0xFFE2E8F0)))
         ) {
             SubcomposeAsyncImage(
                 model = creation.uri,
@@ -691,18 +720,18 @@ private fun CreationCard(
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            creation.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1E293B),
+            creation.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = cPrimary(Color(0xFF1E293B)),
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 formatDate(creation.dateMillis).ifEmpty { creation.kind.label },
-                fontSize = 10.sp, color = Color(0xFF94A3B8), maxLines = 1, modifier = Modifier.weight(1f)
+                fontSize = 10.sp, color = cSecondary(Color(0xFF94A3B8)), maxLines = 1, modifier = Modifier.weight(1f)
             )
             formatSize(creation.sizeBytes).ifEmpty { null }?.let { size ->
-                Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFFE2E8F0)).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                    Text(size, fontSize = 9.sp, fontWeight = FontWeight.Medium, color = Color(0xFF64748B), maxLines = 1)
+                Box(Modifier.clip(RoundedCornerShape(8.dp)).background(cSunken(Color(0xFFE2E8F0))).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                    Text(size, fontSize = 9.sp, fontWeight = FontWeight.Medium, color = cSecondary(Color(0xFF64748B)), maxLines = 1)
                 }
             }
         }
@@ -725,7 +754,7 @@ private fun NeuIconAction(icon: ImageVector, description: String, tint: Color, o
 }
 
 @Composable
-private fun SheetAction(icon: ImageVector, label: String, tint: Color = Color(0xFF1E293B), onClick: () -> Unit) {
+private fun SheetAction(icon: ImageVector, label: String, tint: Color = cPrimary(Color(0xFF1E293B)), onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(label, fontSize = 14.sp, color = tint, fontWeight = FontWeight.Medium) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -757,7 +786,7 @@ private fun EmptyCreationsState(onCreate: () -> Unit) {
             // outer sunken ring
             Box(
                 Modifier.size(132.dp).clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(Color(0xFFDDE3EC), NeuBg, Color.White)))
+                    .background(Brush.linearGradient(listOf(cSunken(Color(0xFFDDE3EC)), NeuBg, cHighlight(Color.White))))
             )
             // raised badge
             Box(
@@ -766,7 +795,7 @@ private fun EmptyCreationsState(onCreate: () -> Unit) {
                     .graphicsLayer { translationY = -4.dp.toPx() * bob }
                     .neuRaised(CircleShape, 8.dp)
                     .clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(Color.White, NeuCard))),
+                    .background(Brush.linearGradient(listOf(cHighlight(Color.White), NeuCard))),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Default.PhotoLibrary, null, tint = Color(0xFF2563EB), modifier = Modifier.size(42.dp))
@@ -786,11 +815,11 @@ private fun EmptyCreationsState(onCreate: () -> Unit) {
             ) { Icon(Icons.Default.Brush, null, tint = Color(0xFFEC4899), modifier = Modifier.size(13.dp)) }
         }
         Spacer(Modifier.height(28.dp))
-        Text("No Collages Yet", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
+        Text("No Collages Yet", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = cPrimary(Color(0xFF1E293B)))
         Spacer(Modifier.height(8.dp))
         Text(
             "Choose photos from your gallery and create your first grid or freestyle collage!",
-            textAlign = TextAlign.Center, color = Color(0xFF64748B), fontSize = 13.sp, lineHeight = 19.sp,
+            textAlign = TextAlign.Center, color = cSecondary(Color(0xFF64748B)), fontSize = 13.sp, lineHeight = 19.sp,
             modifier = Modifier.widthIn(max = 300.dp)
         )
         Spacer(Modifier.height(28.dp))
@@ -818,8 +847,8 @@ private fun NeuTactileButton(label: String, icon: ImageVector, onClick: () -> Un
             .neuRaised(shape, elevation)
             .clip(shape)
             .background(
-                if (pressed) Brush.linearGradient(listOf(Color(0xFFE2E8F0), NeuCard))
-                else Brush.linearGradient(listOf(Color.White, NeuCard))
+                if (pressed) Brush.linearGradient(listOf(cSunken(Color(0xFFE2E8F0)), NeuCard))
+                else Brush.linearGradient(listOf(cHighlight(Color.White), NeuCard))
             )
             .clickable(interactionSource = interaction, indication = null) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -903,8 +932,8 @@ private fun ShimmerCreationCard(sweep: () -> Float, pulse: () -> Float) {
 private fun Modifier.shimmerBlock(shape: Shape, progress: () -> Float): Modifier = this
     .clip(shape)
     .drawBehind {
-        val base = Color(0xFFE2E8F0)
-        val highlight = Color(0xFFF8FAFC)
+        val base = cSunken(Color(0xFFE2E8F0))
+        val highlight = if (NeuColors.isDark) Color.White.copy(alpha = 0.12f) else Color(0xFFF8FAFC)
         drawRect(base)
         val w = size.width.coerceAtLeast(1f)
         val x = -w + progress() * (w * 3f)    // sweep from off-left to off-right
@@ -925,14 +954,14 @@ private fun MinimalFilterPill(label: String, selected: Boolean, onClick: () -> U
         Modifier
             .then(if (selected) Modifier else Modifier.neuRaised(shape, 3.dp))
             .clip(shape)
-            .background(if (selected) Color(0xFFE2E8F0) else NeuCard)
+            .background(if (selected) (if (NeuColors.isDark) NeuColors.Accent.copy(alpha = 0.18f) else Color(0xFFE2E8F0)) else NeuCard)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(
             label, fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) Color(0xFF2563EB) else Color(0xFF64748B)
+            color = if (selected) Color(0xFF2563EB) else cSecondary(Color(0xFF64748B))
         )
     }
 }
@@ -944,11 +973,11 @@ private fun MessageState(icon: ImageVector, title: String, body: String, actionL
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(icon, null, tint = Color(0xFFD1D5DB), modifier = Modifier.size(48.dp))
+        Icon(icon, null, tint = cLine(Color(0xFFD1D5DB)), modifier = Modifier.size(48.dp))
         Spacer(Modifier.height(12.dp))
-        Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1E293B))
+        Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = cPrimary(Color(0xFF1E293B)))
         Spacer(Modifier.height(4.dp))
-        Text(body, textAlign = TextAlign.Center, color = Color(0xFF64748B), fontSize = 13.sp)
+        Text(body, textAlign = TextAlign.Center, color = cSecondary(Color(0xFF64748B)), fontSize = 13.sp)
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = onAction) { Text(actionLabel, fontSize = 13.sp, color = Color(0xFF2563EB), fontWeight = FontWeight.SemiBold) }
     }

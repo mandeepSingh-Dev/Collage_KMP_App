@@ -24,6 +24,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.oem.collagekmpapp.AppSettings
+import com.oem.collagekmpapp.OverlayMetrics
 import com.oem.collagekmpapp.UnifiedExportScreen
 import com.oem.collagekmpapp.model.*
 import com.oem.collagekmpapp.rememberImageSharer
@@ -141,24 +149,39 @@ fun ExportShareScreen(
             )
         }
     ) {
-        // Collage preview: the EXACT styled collage with all fields applied
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    if (resolvedProject.backgroundGradientColors.isNotEmpty()) androidx.compose.ui.graphics.Brush.linearGradient(resolvedProject.backgroundGradientColors.map { Color(it.toInt()) })
-                    else androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(resolvedProject.backgroundColorLong.toInt()), Color(resolvedProject.backgroundColorLong.toInt())))
-                )
-                .padding((resolvedProject.outerSpacingRatio * previewCardWidthDp.value).dp)
-        ) {
+        // Collage preview: the styled collage drawn like the editor canvas, re-laid out at the preview size.
+        // Layer order = editor: background (gradient / colour) -> background photo -> fade -> collage grid
+        // (outer spacing, inner spacing, corner radius, filter, adjustments, photo pan / zoom) -> doodles
+        // -> stickers -> text. Sticker / text sizes use the same 360-unit reference as the editor and the
+        // exporter (OverlayMetrics), so they match the saved image. Preview only - onExport is untouched.
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val density = LocalDensity.current
+            val pwPx = constraints.maxWidth.toFloat()
+            val phPx = constraints.maxHeight.toFloat()
+            val pwDp = maxWidth
+            val refUnitPx = if (pwPx > 0f) pwPx / OverlayMetrics.REF_WIDTH else density.density
+            fun refDp(v: Float) = with(density) { (v * refUnitPx).toDp() }
+            fun refSp(v: Float) = with(density) { (v * refUnitPx).toSp() }
+
+            // 1) background gradient / colour (full bleed)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        if (resolvedProject.backgroundGradientColors.isNotEmpty()) androidx.compose.ui.graphics.Brush.linearGradient(resolvedProject.backgroundGradientColors.map { Color(it.toInt()) })
+                        else androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(resolvedProject.backgroundColorLong.toInt()), Color(resolvedProject.backgroundColorLong.toInt())))
+                    )
+            )
+            // 2) background photo (full bleed, like the editor)
             if (resolvedProject.backgroundPhotoUri != null) {
                 AsyncImage(
                     model = resolvedProject.backgroundPhotoUri,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))
+                    modifier = Modifier.fillMaxSize()
                 )
             }
+            // 3) fade
             if (resolvedProject.backgroundFade > 0f) {
                 Box(
                     modifier = Modifier
@@ -167,73 +190,33 @@ fun ExportShareScreen(
                 )
             }
 
-            RenderCollageLayout(
-                layoutId = resolvedProject.layoutId,
-                photos = selectedPhotos,
-                spacing = (resolvedProject.innerSpacingRatio * previewCardWidthDp.value).dp,
-                cornerRadius = (resolvedProject.cornerRadiusRatio * previewCardWidthDp.value).dp,
-                filterPreset = resolvedProject.filterPreset,
-                filterIntensity = resolvedProject.filterIntensity,
-                glitterCard = "Glitz",
-                glitterDensity = 0f,
-                isDrawingMode = false,
-                slots = resolvedProject.slots,
-                photoTransforms = resolvedProject.photos.mapIndexed { idx, p -> idx to p }.toMap(),
-                modifier = Modifier.fillMaxSize()
-            )
-
-            // Overlay Items (stickers, emojis, photo stickers)
-            resolvedProject.overlays.forEach { item ->
-                val itemOffsetX = (item.x - 0.5f) * previewCardWidthDp.value
-                val itemOffsetY = (item.y - 0.5f) * previewCardHeightDp.value
-
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .offset(x = itemOffsetX.dp, y = itemOffsetY.dp)
-                        .graphicsLayer(rotationZ = item.rotation)
-                ) {
-                    when (item) {
-                        is ProjectOverlayItem.Emoji -> {
-                            Box(
-                                modifier = Modifier
-                                    .background(Color.Black.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
-                                    .padding(4.dp)
-                            ) {
-                                Text(
-                                    text = item.emoji,
-                                    fontSize = (item.scale * 0.11f * previewCardWidthDp.value).sp
-                                )
-                            }
-                        }
-                        is ProjectOverlayItem.Photo -> {
-                            val sizeDp = (item.scale * 0.25f * previewCardWidthDp.value).dp
-                            Box(
-                                modifier = Modifier
-                                    .background(Color.Black.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
-                                    .padding(4.dp)
-                            ) {
-                                AsyncImage(
-                                    model = item.uri,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(sizeDp)
-                                        .clip(RoundedCornerShape(4.dp))
-                                )
-                            }
-                        }
-                    }
-                }
+            // 4) the collage grid inside the outer spacing (ratios are relative to the canvas width)
+            Box(Modifier.fillMaxSize().padding(pwDp * resolvedProject.outerSpacingRatio)) {
+                RenderCollageLayout(
+                    layoutId = resolvedProject.layoutId,
+                    photos = selectedPhotos,
+                    spacing = pwDp * resolvedProject.innerSpacingRatio,
+                    cornerRadius = pwDp * resolvedProject.cornerRadiusRatio,
+                    filterPreset = resolvedProject.filterPreset,
+                    filterIntensity = resolvedProject.filterIntensity,
+                    glitterCard = "Glitz",
+                    glitterDensity = 0f,
+                    adjustValues = resolvedProject.adjustValues,     // colour adjustments were missing in the old preview
+                    isDrawingMode = false,
+                    slots = resolvedProject.slots,
+                    canvasWidthPx = pwPx,
+                    photoTransforms = resolvedProject.photos.mapIndexed { idx, p -> idx to p }.toMap(),
+                    modifier = Modifier.fillMaxSize()
+                )
             }
 
-            // Freehand Drawn Strokes
+            // 5) freehand doodles (normalized to the full canvas)
             if (resolvedProject.drawStrokes.isNotEmpty()) {
                 androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                     val cw = size.width
                     val ch = size.height
                     resolvedProject.drawStrokes.forEach { stroke ->
-                        if (stroke.points.size > 1) {
+                        if (stroke.points.size > 1 && !stroke.isEraser) {
                             val path = androidx.compose.ui.graphics.Path().apply {
                                 val first = stroke.points.first()
                                 moveTo(first.x * cw, first.y * ch)
@@ -243,7 +226,7 @@ fun ExportShareScreen(
                             }
                             drawPath(
                                 path = path,
-                                color = if (stroke.isEraser) Color.White else Color(stroke.colorLong.toInt()),
+                                color = Color(stroke.colorLong.toInt()),
                                 style = androidx.compose.ui.graphics.drawscope.Stroke(
                                     width = stroke.strokeWidthRatio * cw,
                                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
@@ -255,23 +238,52 @@ fun ExportShareScreen(
                 }
             }
 
-            resolvedProject.textLayers.forEach { textLayer ->
-                val textOffsetX = (textLayer.x - 0.5f) * previewCardWidthDp.value
-                val textOffsetY = (textLayer.y - 0.5f) * previewCardHeightDp.value
-
+            // 6) stickers (emoji / photo) in the editor's pill, centred on their normalized position
+            resolvedProject.overlays.forEach { item ->
                 Box(
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .offset(x = textOffsetX.dp, y = textOffsetY.dp)
-                        .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .offset { IntOffset(((item.x - 0.5f) * pwPx).roundToInt(), ((item.y - 0.5f) * phPx).roundToInt()) }
+                        .graphicsLayer(rotationZ = item.rotation, scaleX = item.scale, scaleY = item.scale)
+                        .background(Color.Black.copy(alpha = OverlayMetrics.PILL_ALPHA), RoundedCornerShape(refDp(OverlayMetrics.PILL_RADIUS)))
+                        .padding(refDp(OverlayMetrics.PILL_PAD))
                 ) {
-                    Text(
-                        text = textLayer.text,
-                        color = Color(textLayer.colorLong.toInt()),
-                        fontSize = (textLayer.fontSizeRatio * previewCardWidthDp.value).sp,
-                        fontWeight = if (textLayer.fontName == "Bold" || textLayer.fontName == "Neon") FontWeight.Bold else FontWeight.Medium
-                    )
+                    when (item) {
+                        is ProjectOverlayItem.Emoji -> Text(text = item.emoji, fontSize = refSp(OverlayMetrics.EMOJI_FONT))
+                        is ProjectOverlayItem.Photo -> AsyncImage(
+                            model = item.uri,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(refDp(OverlayMetrics.PHOTO_SIZE))
+                                .clip(RoundedCornerShape(refDp(OverlayMetrics.PHOTO_RADIUS)))
+                        )
+                    }
+                }
+            }
+
+            // 7) text layers with their real font, colour, size ratio, rotation and scale
+            resolvedProject.textLayers.forEach { textLayer ->
+                val col = Color(textLayer.colorLong.toInt())
+                val size = with(density) { (textLayer.fontSizeRatio * pwPx).toSp() }
+                val style = when (textLayer.fontName) {
+                    "Script" -> TextStyle(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, fontSize = size, color = col)
+                    "Bold" -> TextStyle(fontWeight = FontWeight.Bold, fontSize = size, color = col)
+                    "Retro" -> TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = size, color = col)
+                    "Serif" -> TextStyle(fontFamily = FontFamily.Serif, fontSize = size, color = col)
+                    "Neon" -> TextStyle(fontWeight = FontWeight.Bold, fontSize = size, color = col,
+                        shadow = Shadow(color = col, blurRadius = OverlayMetrics.NEON_BLUR * refUnitPx))
+                    else -> TextStyle(fontWeight = FontWeight.Medium, fontSize = size, color = col)
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .offset { IntOffset(((textLayer.x - 0.5f) * pwPx).roundToInt(), ((textLayer.y - 0.5f) * phPx).roundToInt()) }
+                        .graphicsLayer(rotationZ = textLayer.rotation, scaleX = textLayer.scale, scaleY = textLayer.scale)
+                        .background(Color.Black.copy(alpha = OverlayMetrics.PILL_ALPHA), RoundedCornerShape(refDp(OverlayMetrics.PILL_RADIUS)))
+                        .padding(refDp(OverlayMetrics.PILL_PAD))
+                ) {
+                    Text(text = textLayer.text, style = style, maxLines = 1, softWrap = false)
                 }
             }
         }

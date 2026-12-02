@@ -2,6 +2,10 @@ package com.oem.collagekmpapp.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,6 +62,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.oem.collagekmpapp.AdjustTools
 import com.oem.collagekmpapp.BackHandler
+import com.oem.collagekmpapp.LightThemeIsland
+import com.oem.collagekmpapp.SyncNeuSystemTheme
 import com.oem.collagekmpapp.FilterPickerPanel
 import com.oem.collagekmpapp.OverlayMetrics
 import com.oem.collagekmpapp.UndoRedoActions
@@ -155,6 +161,8 @@ fun CollageEditorScreen(
     templateId: String? = null
 ) {
     com.oem.collagekmpapp.LogScreenFile("CollageEditorScreen.kt")
+    // keeps NeuColors' "System" theme in sync with the OS -> editor chrome follows Light / Dark
+    SyncNeuSystemTheme()
     // photos currently shown in the grid boxes (starts as the picked photos; "Replace photo" swaps entries)
     var currentPhotos by remember(selectedPhotos) { mutableStateOf(selectedPhotos) }
     val template = remember(templateId) { com.oem.collagekmpapp.data.TemplateRepository.byId(templateId) }
@@ -648,7 +656,7 @@ fun CollageEditorScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         "Saves this collage's ratio, borders, background, filter, adjustments, stickers and text to My Presets.",
-                        fontSize = 13.sp, color = Color(0xFF64748B)
+                        fontSize = 13.sp, color = EditorColors.secondary(Color(0xFF64748B))
                     )
                     OutlinedTextField(
                         value = presetTitle,
@@ -722,7 +730,7 @@ fun CollageEditorScreen(
         },
         bottomBar = {
             // navigationBarsPadding: keeps the tool row above the gesture / 3-button bar (edge-to-edge)
-            Column(modifier = Modifier.background(Color.White).navigationBarsPadding()) {
+            Column(modifier = Modifier.background(EditorColors.toolbar(Color.White)).navigationBarsPadding()) {
                 // Photo strip: view / select / add / replace / reorder / delete the photos of the collage
                 CollagePhotoStrip(
                     photos = currentPhotos,
@@ -740,9 +748,9 @@ fun CollageEditorScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(262.dp)
-                        .background(Color(0xFFF8FAFC))
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .height(236.dp)   // was 262.dp: more room for the canvas on small screens
+                        .background(EditorColors.panel(Color(0xFFF8FAFC)))
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Column(Modifier.fillMaxSize()) {
                         // universal per-tool Reset
@@ -756,7 +764,7 @@ fun CollageEditorScreen(
                                         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text("Canvas Aspect Ratio", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                                        Text("Canvas Aspect Ratio", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A)))
                                         LazyRow(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             modifier = Modifier.fillMaxWidth()
@@ -768,10 +776,10 @@ fun CollageEditorScreen(
                                                         .width(76.dp)
                                                         .height(56.dp)
                                                         .clip(RoundedCornerShape(10.dp))
-                                                        .background(if (isSelected) Color(0xFFEFF6FF) else Color(0xFFF8FAFC))
+                                                        .background(if (isSelected) EditorColors.selected(Color(0xFFEFF6FF)) else EditorColors.panel(Color(0xFFF8FAFC)))
                                                         .border(
                                                             width = if (isSelected) 2.dp else 1.dp,
-                                                            color = if (isSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                            color = if (isSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = RoundedCornerShape(10.dp)
                                                         )
                                                         .clickable { aspectRatio = ratio },
@@ -782,7 +790,7 @@ fun CollageEditorScreen(
                                                             text = ratio.displayName,
                                                             fontSize = 12.sp,
                                                             fontWeight = FontWeight.Bold,
-                                                            color = if (isSelected) Color(0xFF1D4ED8) else Color(0xFF1E293B)
+                                                            color = if (isSelected) Color(0xFF1D4ED8) else EditorColors.primary(Color(0xFF1E293B))
                                                         )
                                                         if (ratio.badge.isNotEmpty()) {
                                                             Spacer(modifier = Modifier.height(2.dp))
@@ -810,7 +818,7 @@ fun CollageEditorScreen(
                                         modifier = Modifier.fillMaxSize(),
                                         verticalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Select Layout Grid", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                                        Text("Select Layout Grid", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A)))
                                         LazyVerticalGrid(
                                             columns = GridCells.Fixed(4),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -824,10 +832,10 @@ fun CollageEditorScreen(
                                                         .size(64.dp)
                                                         .shadow(3.dp, RoundedCornerShape(10.dp))
                                                         .clip(RoundedCornerShape(10.dp))
-                                                        .background(if (isSelected) Color(0xFFEFF6FF) else Color(0xFFFFFFFF))
+                                                        .background(if (isSelected) EditorColors.selected(Color(0xFFEFF6FF)) else EditorColors.toolbar(Color(0xFFFFFFFF)))
                                                         .border(
                                                             width = if (isSelected) 2.5.dp else 1.dp,
-                                                            color = if (isSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                            color = if (isSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = RoundedCornerShape(10.dp)
                                                         )
                                                         .clickable {
@@ -853,10 +861,10 @@ fun CollageEditorScreen(
                                         modifier = Modifier.fillMaxSize(),
                                         verticalArrangement = Arrangement.SpaceEvenly
                                     ) {
-                                        Text("Border & Spacing", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                                        Text("Border & Spacing", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A)))
 
                                         Column(modifier = Modifier.fillMaxWidth()) {
-                                            Text("Outer Spacing: ${borderSettings.outerSpacing.toInt()}px", fontSize = 11.sp, color = Color(0xFF334155))
+                                            Text("Outer Spacing: ${borderSettings.outerSpacing.toInt()}px", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                                             Spacer(modifier = Modifier.height(2.dp))
                                             FluidSlider(
                                                 value = borderSettings.outerSpacing,
@@ -867,7 +875,7 @@ fun CollageEditorScreen(
                                         }
 
                                         Column(modifier = Modifier.fillMaxWidth()) {
-                                            Text("Inner Spacing: ${borderSettings.spacing.toInt()}px", fontSize = 11.sp, color = Color(0xFF334155))
+                                            Text("Inner Spacing: ${borderSettings.spacing.toInt()}px", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                                             Spacer(modifier = Modifier.height(2.dp))
                                             FluidSlider(
                                                 value = borderSettings.spacing,
@@ -878,7 +886,7 @@ fun CollageEditorScreen(
                                         }
 
                                         Column(modifier = Modifier.fillMaxWidth()) {
-                                            Text("Corner Radius: ${borderSettings.cornerRadius.toInt()}px", fontSize = 11.sp, color = Color(0xFF334155))
+                                            Text("Corner Radius: ${borderSettings.cornerRadius.toInt()}px", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                                             Spacer(modifier = Modifier.height(2.dp))
                                             FluidSlider(
                                                 value = borderSettings.cornerRadius,
@@ -923,7 +931,7 @@ fun CollageEditorScreen(
                                             .padding(vertical = 4.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text("Stickers", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                                        Text("Stickers", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A)))
 
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -940,7 +948,7 @@ fun CollageEditorScreen(
                                                         text = category,
                                                         fontSize = 12.sp,
                                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                        color = if (isSelected) Color(0xFF2563EB) else Color(0xFF64748B)
+                                                        color = if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B))
                                                     )
                                                     Spacer(modifier = Modifier.height(2.dp))
                                                     if (isSelected) {
@@ -968,7 +976,7 @@ fun CollageEditorScreen(
                                                     modifier = Modifier
                                                         .aspectRatio(1f)
                                                         .clip(RoundedCornerShape(12.dp))
-                                                        .background(Color(0xFFEFF6FF))
+                                                        .background(EditorColors.selected(Color(0xFFEFF6FF)))
                                                         .border(1.5.dp, Color(0xFF2563EB), RoundedCornerShape(12.dp))
                                                         .clickable {
                                                             photoStickerPicker.launch()
@@ -987,8 +995,8 @@ fun CollageEditorScreen(
                                                     modifier = Modifier
                                                         .aspectRatio(1f)
                                                         .clip(RoundedCornerShape(12.dp))
-                                                        .background(Color(0xFFF8FAFC))
-                                                        .border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(12.dp))
+                                                        .background(EditorColors.panel(Color(0xFFF8FAFC)))
+                                                        .border(1.dp, EditorColors.border(Color(0xFFCBD5E1)), RoundedCornerShape(12.dp))
                                                         .clickable {
                                                             val newItem = OverlayItem.Emoji(
                                                                 id = "emoji_${kotlin.random.Random.nextLong()}",
@@ -1025,7 +1033,7 @@ fun CollageEditorScreen(
                                             ) {
                                                 Text(
                                                     "$selectedAdjustItem: ${if (currentValue > 0 && adjustDef.isBipolar) "+" else ""}${currentValue.toInt()}%",
-                                                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A)
+                                                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A))
                                                 )
                                                 Text(
                                                     "Reset all",
@@ -1059,7 +1067,7 @@ fun CollageEditorScreen(
                                                 Box(
                                                     modifier = Modifier
                                                         .clip(CircleShape)
-                                                        .background(if (active) Color(0xFF0F172A) else Color(0xFFF1F5F9))
+                                                        .background(if (active) EditorColors.chipSelected(Color(0xFF0F172A)) else EditorColors.chip(Color(0xFFF1F5F9)))
                                                         .clickable {
                                                             selectedAdjustGroup = group
                                                             AdjustTools.inGroup(group).firstOrNull()?.let { selectedAdjustItem = it.name }
@@ -1070,7 +1078,7 @@ fun CollageEditorScreen(
                                                         text = group,
                                                         fontSize = 12.sp,
                                                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                                        color = if (active) Color.White else Color(0xFF475569)
+                                                        color = if (active) Color.White else EditorColors.secondary(Color(0xFF475569))
                                                     )
                                                 }
                                             }
@@ -1094,14 +1102,14 @@ fun CollageEditorScreen(
                                                         .clip(RoundedCornerShape(12.dp))
                                                         .background(
                                                             if (isSelected) {
-                                                                Brush.verticalGradient(listOf(Color(0xFFEFF6FF), Color(0xFFDBEAFE)))
+                                                                Brush.verticalGradient(listOf(EditorColors.selected(Color(0xFFEFF6FF)), EditorColors.selected(Color(0xFFDBEAFE))))
                                                             } else {
-                                                                Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF8FAFC)))
+                                                                Brush.verticalGradient(listOf(EditorColors.toolbar(Color(0xFFFFFFFF)), EditorColors.panel(Color(0xFFF8FAFC))))
                                                             }
                                                         )
                                                         .border(
                                                             width = if (isSelected) 2.dp else 1.dp,
-                                                            color = if (isSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                            color = if (isSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = RoundedCornerShape(12.dp)
                                                         )
                                                         .clickable { selectedAdjustItem = option.name },
@@ -1115,7 +1123,7 @@ fun CollageEditorScreen(
                                                             imageVector = option.icon,
                                                             contentDescription = option.name,
                                                             tint = adjustIconTints[option.name]
-                                                                ?: if (isSelected) Color(0xFF2563EB) else Color(0xFF475569),
+                                                                ?: if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF475569)),
                                                             modifier = Modifier.size(24.dp)
                                                         )
                                                         Spacer(modifier = Modifier.height(4.dp))
@@ -1123,7 +1131,7 @@ fun CollageEditorScreen(
                                                             text = option.name,
                                                             fontSize = 11.sp,
                                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                            color = if (isSelected) Color(0xFF2563EB) else Color(0xFF334155)
+                                                            color = if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF334155))
                                                         )
                                                     }
                                                     // dot = this tool is currently applied
@@ -1152,10 +1160,10 @@ fun CollageEditorScreen(
                                             .padding(vertical = 4.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        Text("Glitters", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                                        Text("Glitters", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A)))
 
                                         Column(modifier = Modifier.fillMaxWidth()) {
-                                            Text("Density: ${glitterDensity.toInt()}%", fontSize = 12.sp, color = Color(0xFF334155))
+                                            Text("Density: ${glitterDensity.toInt()}%", fontSize = 12.sp, color = EditorColors.secondary(Color(0xFF334155)))
                                             Spacer(modifier = Modifier.height(2.dp))
                                             FluidSlider(
                                                 value = glitterDensity,
@@ -1179,7 +1187,7 @@ fun CollageEditorScreen(
                                                         .background(Color(0xFF0F172A))
                                                         .border(
                                                             width = if (isSelected) 2.5.dp else 1.dp,
-                                                            color = if (isSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                            color = if (isSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = RoundedCornerShape(12.dp)
                                                         )
                                                         .clickable { selectedGlitterCard = card },
@@ -1221,7 +1229,7 @@ fun CollageEditorScreen(
                                                 text = "+ Add Text",
                                                 fontSize = 14.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF1E293B),
+                                                color = EditorColors.primary(Color(0xFF1E293B)),
                                                 modifier = Modifier.clickable { editingTextId = null; showAddTextDialog = true }
                                             )
                                             val selectedTextItem = overlayItems.firstOrNull { it.id == selectedOverlayId } as? OverlayItem.Text
@@ -1241,7 +1249,7 @@ fun CollageEditorScreen(
                                             )
                                         }
 
-                                        Text("Text Color", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+                                        Text("Text Color", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF64748B)))
                                         LazyRow(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             modifier = Modifier.fillMaxWidth()
@@ -1255,7 +1263,7 @@ fun CollageEditorScreen(
                                                         .background(col)
                                                         .border(
                                                             width = if (isSelected) 2.5.dp else 1.dp,
-                                                            color = if (isSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                            color = if (isSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = CircleShape
                                                         )
                                                         .clickable {
@@ -1281,10 +1289,10 @@ fun CollageEditorScreen(
                                                         .fillMaxWidth()
                                                         .height(36.dp)
                                                         .clip(RoundedCornerShape(8.dp))
-                                                        .background(if (isSelected) Color(0xFFEFF6FF) else Color(0xFFF8FAFC))
+                                                        .background(if (isSelected) EditorColors.selected(Color(0xFFEFF6FF)) else EditorColors.panel(Color(0xFFF8FAFC)))
                                                         .border(
                                                             width = if (isSelected) 2.dp else 1.dp,
-                                                            color = if (isSelected) Color(0xFF1D4ED8) else Color(0xFFCBD5E1),
+                                                            color = if (isSelected) Color(0xFF1D4ED8) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = RoundedCornerShape(8.dp)
                                                         )
                                                         .clickable {
@@ -1299,7 +1307,7 @@ fun CollageEditorScreen(
                                                         text = font,
                                                         fontSize = 12.sp,
                                                         fontWeight = FontWeight.Bold,
-                                                        color = if (isSelected) Color(0xFF1D4ED8) else Color(0xFF1E293B)
+                                                        color = if (isSelected) Color(0xFF1D4ED8) else EditorColors.primary(Color(0xFF1E293B))
                                                     )
                                                 }
                                             }
@@ -1314,9 +1322,9 @@ fun CollageEditorScreen(
                                             .padding(vertical = 4.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        Text("Background", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                                        Text("Background", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A)))
 
-                                        Text("Solid Colors", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+                                        Text("Solid Colors", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF64748B)))
                                         LazyRow(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             modifier = Modifier.fillMaxWidth()
@@ -1327,7 +1335,7 @@ fun CollageEditorScreen(
                                                         .size(28.dp)
                                                         .clip(CircleShape)
                                                         .background(color)
-                                                        .border(1.dp, Color(0xFFCBD5E1), CircleShape)
+                                                        .border(1.dp, EditorColors.border(Color(0xFFCBD5E1)), CircleShape)
                                                         .clickable {
                                                             canvasBgColor = color
                                                             canvasBgGradient = null
@@ -1339,7 +1347,7 @@ fun CollageEditorScreen(
                                             }
                                         }
 
-                                        Text("Gradients", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+                                        Text("Gradients", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF64748B)))
                                         LazyRow(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             modifier = Modifier.fillMaxWidth()
@@ -1353,7 +1361,7 @@ fun CollageEditorScreen(
                                                         .background(grad)
                                                         .border(
                                                             width = if (gSelected) 2.5.dp else 1.dp,
-                                                            color = if (gSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                            color = if (gSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = CircleShape
                                                         )
                                                         .clickable {
@@ -1367,7 +1375,7 @@ fun CollageEditorScreen(
                                         }
 
                                         Column(modifier = Modifier.fillMaxWidth()) {
-                                            Text("Fade Effect: ${backgroundFade.toInt()}%", fontSize = 12.sp, color = Color(0xFF334155))
+                                            Text("Fade Effect: ${backgroundFade.toInt()}%", fontSize = 12.sp, color = EditorColors.secondary(Color(0xFF334155)))
                                             Spacer(modifier = Modifier.height(2.dp))
                                             FluidSlider(
                                                 value = backgroundFade,
@@ -1377,7 +1385,7 @@ fun CollageEditorScreen(
                                             )
                                         }
 
-                                        Text("Use Added Collage Photos", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+                                        Text("Use Added Collage Photos", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF64748B)))
                                         LazyRow(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             modifier = Modifier.fillMaxWidth()
@@ -1390,7 +1398,7 @@ fun CollageEditorScreen(
                                                         .clip(RoundedCornerShape(8.dp))
                                                         .border(
                                                             width = if (isSelected) 2.5.dp else 1.dp,
-                                                            color = if (isSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                            color = if (isSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = RoundedCornerShape(8.dp)
                                                         )
                                                         .clickable {
@@ -1414,7 +1422,7 @@ fun CollageEditorScreen(
                                         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text("Draw & Brush", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                                        Text("Draw & Brush", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A)))
 
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -1438,7 +1446,7 @@ fun CollageEditorScreen(
                                         }
 
                                         Column(modifier = Modifier.fillMaxWidth()) {
-                                            Text("Brush size: ${brushDensity.toInt()}%", fontSize = 11.sp, color = Color(0xFF334155))
+                                            Text("Brush size: ${brushDensity.toInt()}%", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                                             Spacer(modifier = Modifier.height(2.dp))
                                             FluidSlider(
                                                 value = brushDensity,
@@ -1449,7 +1457,7 @@ fun CollageEditorScreen(
                                         }
 
                                         Column(modifier = Modifier.fillMaxWidth()) {
-                                            Text("Opacity: ${brushOpacity.toInt()}%", fontSize = 11.sp, color = Color(0xFF334155))
+                                            Text("Opacity: ${brushOpacity.toInt()}%", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                                             Spacer(modifier = Modifier.height(2.dp))
                                             FluidSlider(
                                                 value = brushOpacity,
@@ -1459,7 +1467,7 @@ fun CollageEditorScreen(
                                             )
                                         }
 
-                                        Text("Brush Color", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+                                        Text("Brush Color", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF64748B)))
                                         LazyRow(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             modifier = Modifier.fillMaxWidth()
@@ -1473,7 +1481,7 @@ fun CollageEditorScreen(
                                                         .background(col)
                                                         .border(
                                                             width = if (isSelected) 2.5.dp else 1.dp,
-                                                            color = if (isSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                            color = if (isSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                             shape = CircleShape
                                                         )
                                                         .clickable { brushColor = col }
@@ -1492,7 +1500,7 @@ fun CollageEditorScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White)
+                        .background(EditorColors.toolbar(Color.White))
                         .horizontalScroll(scrollState)
                         .padding(horizontal = 6.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1523,7 +1531,7 @@ fun CollageEditorScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSelected) Color(0xFFEFF6FF) else Color.Transparent)
+                                .background(if (isSelected) EditorColors.selected(Color(0xFFEFF6FF)) else Color.Transparent)
                                 .clickable { selectedTab = tool }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
@@ -1531,7 +1539,7 @@ fun CollageEditorScreen(
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = null,
-                                    tint = if (isSelected) Color(0xFF2563EB) else Color(0xFF64748B),
+                                    tint = if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B)),
                                     modifier = Modifier.size(18.dp)
                                 )
                             } else {
@@ -1539,7 +1547,7 @@ fun CollageEditorScreen(
                                     text = "Tt",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp,
-                                    color = if (isSelected) Color(0xFF2563EB) else Color(0xFF64748B)
+                                    color = if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B))
                                 )
                             }
                             Spacer(modifier = Modifier.height(2.dp))
@@ -1547,7 +1555,7 @@ fun CollageEditorScreen(
                                 text = label,
                                 fontSize = 10.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) Color(0xFF2563EB) else Color(0xFF64748B)
+                                color = if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B))
                             )
                         }
                     }
@@ -1558,7 +1566,7 @@ fun CollageEditorScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFFE2E8F0))
+                .background(EditorColors.canvas(Color(0xFFE2E8F0)))
                 .padding(innerPadding),
             contentAlignment = Alignment.Center
         ) {
@@ -1571,344 +1579,354 @@ fun CollageEditorScreen(
             val fadeVal = 1f - ((adjustValues["Fade"] ?: 0f) + 50f) / 100f * 0.3f
 
             // Collage Canvas Box with FunPic-style Layout Grid Thumbnails and Full Editing Suite
+            // Fit box: 85 % of the width, the full free height. The canvas below scales down inside it on small screens.
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.85f)
-                    .aspectRatio(aspectRatio.widthRatio / aspectRatio.heightRatio)
-                    .clipToBounds()
-                    .then(bgModifier)
-                    .onGloballyPositioned { coordinates ->
-                        canvasSizePx = coordinates.size
-                    }
-                    .pointerInput(selectedTab, selectedBrushType, brushColor, brushDensity, brushOpacity, refUnitPx) {
-                        if (selectedTab == EditorTool.DRAW)
-                        {
-                            val eraserR = 0.04f * size.width
-                            detectDragGestures(
-                                onDragStart = { offset ->
-                                    currentStrokePoints = listOf(offset)
-                                    if (selectedBrushType == "Eraser") {
-                                        drawStrokes = drawStrokes.filter { stroke ->
-                                            stroke.points.none { sp ->
-                                                val dx = sp.x - offset.x
-                                                val dy = sp.y - offset.y
-                                                (dx * dx + dy * dy) < (eraserR * eraserR)
-                                            }
-                                        }
-                                    }
-                                },
-                                onDrag = { change, _ ->
-                                    currentStrokePoints = currentStrokePoints + change.position
-                                    if (selectedBrushType == "Eraser") {
-                                        val ep = change.position
-                                        drawStrokes = drawStrokes.filter { stroke ->
-                                            stroke.points.none { sp ->
-                                                val dx = sp.x - ep.x
-                                                val dy = sp.y - ep.y
-                                                (dx * dx + dy * dy) < (eraserR * eraserR)
-                                            }
-                                        }
-                                    }
-                                },
-                                onDragEnd = {
-                                    if (currentStrokePoints.isNotEmpty()) {
-                                        val isEraser = selectedBrushType == "Eraser"
-                                        if (!isEraser) {
-                                            val strokeWidth = OverlayMetrics.BRUSH_BASE * (brushDensity / 50f) * refUnitPx
-                                            drawStrokes = drawStrokes + DrawStroke(
-                                                points = currentStrokePoints,
-                                                // opacity is baked in so preview == export per stroke
-                                                color = brushColor.copy(alpha = brushColor.alpha * brushOpacity / 100f),
-                                                strokeWidth = strokeWidth,
-                                                isEraser = false
-                                            )
-                                        }
-                                        currentStrokePoints = emptyList()
-                                    }
-                                }
-                            )
-                        }
-                    }
+                    .fillMaxHeight()
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center
             ) {
-                if (selectedBackgroundPhoto != null) {
-                    AsyncImage(
-                        model = rememberPhotoRequest(selectedBackgroundPhoto, 1024),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-                if (backgroundFade > 0f) {
+                Box(
+                    modifier = Modifier
+                        // no fixed width here: aspectRatio picks the largest size that fits BOTH the width
+                        // (85 %) and the height left between the top bar and the tool panel -> never cut off
+                        .aspectRatio(aspectRatio.widthRatio / aspectRatio.heightRatio)
+                        .clipToBounds()
+                        .then(bgModifier)
+                        .onGloballyPositioned { coordinates ->
+                            canvasSizePx = coordinates.size
+                        }
+                        .pointerInput(selectedTab, selectedBrushType, brushColor, brushDensity, brushOpacity, refUnitPx) {
+                            if (selectedTab == EditorTool.DRAW)
+                            {
+                                val eraserR = 0.04f * size.width
+                                detectDragGestures(
+                                    onDragStart = { offset ->
+                                        currentStrokePoints = listOf(offset)
+                                        if (selectedBrushType == "Eraser") {
+                                            drawStrokes = drawStrokes.filter { stroke ->
+                                                stroke.points.none { sp ->
+                                                    val dx = sp.x - offset.x
+                                                    val dy = sp.y - offset.y
+                                                    (dx * dx + dy * dy) < (eraserR * eraserR)
+                                                }
+                                            }
+                                        }
+                                    },
+                                    onDrag = { change, _ ->
+                                        currentStrokePoints = currentStrokePoints + change.position
+                                        if (selectedBrushType == "Eraser") {
+                                            val ep = change.position
+                                            drawStrokes = drawStrokes.filter { stroke ->
+                                                stroke.points.none { sp ->
+                                                    val dx = sp.x - ep.x
+                                                    val dy = sp.y - ep.y
+                                                    (dx * dx + dy * dy) < (eraserR * eraserR)
+                                                }
+                                            }
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        if (currentStrokePoints.isNotEmpty()) {
+                                            val isEraser = selectedBrushType == "Eraser"
+                                            if (!isEraser) {
+                                                val strokeWidth = OverlayMetrics.BRUSH_BASE * (brushDensity / 50f) * refUnitPx
+                                                drawStrokes = drawStrokes + DrawStroke(
+                                                    points = currentStrokePoints,
+                                                    // opacity is baked in so preview == export per stroke
+                                                    color = brushColor.copy(alpha = brushColor.alpha * brushOpacity / 100f),
+                                                    strokeWidth = strokeWidth,
+                                                    isEraser = false
+                                                )
+                                            }
+                                            currentStrokePoints = emptyList()
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                ) {
+                    if (selectedBackgroundPhoto != null) {
+                        AsyncImage(
+                            model = rememberPhotoRequest(selectedBackgroundPhoto, 1024),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    if (backgroundFade > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.White.copy(alpha = (backgroundFade / 100f) * 0.7f))
+                        )
+                    }
+
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(Color.White.copy(alpha = (backgroundFade / 100f) * 0.7f))
-                    )
-                }
+                            .padding(borderSettings.outerSpacing.dp)
+                    ) {
+                        RenderCollageLayout(
+                            layoutId = currentLayoutId,
+                            photos = currentPhotos,
+                            spacing = borderSettings.spacing.dp,
+                            cornerRadius = borderSettings.cornerRadius.dp,
+                            filterPreset = selectedPreset,
+                            filterIntensity = filterIntensity,
+                            glitterCard = selectedGlitterCard,
+                            glitterDensity = glitterDensity,
+                            adjustValues = adjustValues,
+                            isDrawingMode = (selectedTab == EditorTool.DRAW),
+                            slots = currentSlots,
+                            selectedSlotIndex = selectedSlotIndex,
+                            onSelectSlot = { selectedSlotIndex = it },
+                            onSlotsChanged = { currentSlots = it },
+                            onReplacePhoto = { idx ->
+                                replaceIndex = idx
+                                replacePhotoPicker.launch()
+                            },
+                            canvasWidthPx = canvasSizePx.width.toFloat(),
+                            photoTransforms = photoTransforms,
+                            onPhotoTransformChanged = { idx, trans ->
+                                photoTransforms = photoTransforms + (idx to trans)
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(borderSettings.outerSpacing.dp)
-                ) {
-                    RenderCollageLayout(
-                        layoutId = currentLayoutId,
-                        photos = currentPhotos,
-                        spacing = borderSettings.spacing.dp,
-                        cornerRadius = borderSettings.cornerRadius.dp,
-                        filterPreset = selectedPreset,
-                        filterIntensity = filterIntensity,
-                        glitterCard = selectedGlitterCard,
-                        glitterDensity = glitterDensity,
-                        adjustValues = adjustValues,
-                        isDrawingMode = (selectedTab == EditorTool.DRAW),
-                        slots = currentSlots,
-                        selectedSlotIndex = selectedSlotIndex,
-                        onSelectSlot = { selectedSlotIndex = it },
-                        onSlotsChanged = { currentSlots = it },
-                        onReplacePhoto = { idx ->
-                            replaceIndex = idx
-                            replacePhotoPicker.launch()
-                        },
-                        canvasWidthPx = canvasSizePx.width.toFloat(),
-                        photoTransforms = photoTransforms,
-                        onPhotoTransformChanged = { idx, trans ->
-                            photoTransforms = photoTransforms + (idx to trans)
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-
-                // Render Drawing Canvas Overlay
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawStrokes.forEach { stroke ->
-                        if (stroke.points.size > 1 && !stroke.isEraser) {
+                    // Render Drawing Canvas Overlay
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawStrokes.forEach { stroke ->
+                            if (stroke.points.size > 1 && !stroke.isEraser) {
+                                val path = Path().apply {
+                                    moveTo(stroke.points[0].x, stroke.points[0].y)
+                                    for (i in 1 until stroke.points.size) {
+                                        lineTo(stroke.points[i].x, stroke.points[i].y)
+                                    }
+                                }
+                                drawPath(
+                                    path = path,
+                                    color = stroke.color,
+                                    style = Stroke(
+                                        width = stroke.strokeWidth,
+                                        cap = StrokeCap.Round,
+                                        join = StrokeJoin.Round
+                                    )
+                                )
+                            }
+                        }
+                        if (currentStrokePoints.size > 1 && selectedBrushType != "Eraser") {
                             val path = Path().apply {
-                                moveTo(stroke.points[0].x, stroke.points[0].y)
-                                for (i in 1 until stroke.points.size) {
-                                    lineTo(stroke.points[i].x, stroke.points[i].y)
+                                moveTo(currentStrokePoints[0].x, currentStrokePoints[0].y)
+                                for (i in 1 until currentStrokePoints.size) {
+                                    lineTo(currentStrokePoints[i].x, currentStrokePoints[i].y)
                                 }
                             }
+                            val strokeWidth = OverlayMetrics.BRUSH_BASE * (brushDensity / 50f) * refUnitPx
                             drawPath(
                                 path = path,
-                                color = stroke.color,
+                                color = brushColor.copy(alpha = brushColor.alpha * brushOpacity / 100f),
                                 style = Stroke(
-                                    width = stroke.strokeWidth,
+                                    width = strokeWidth,
                                     cap = StrokeCap.Round,
                                     join = StrokeJoin.Round
                                 )
                             )
                         }
                     }
-                    if (currentStrokePoints.size > 1 && selectedBrushType != "Eraser") {
-                        val path = Path().apply {
-                            moveTo(currentStrokePoints[0].x, currentStrokePoints[0].y)
-                            for (i in 1 until currentStrokePoints.size) {
-                                lineTo(currentStrokePoints[i].x, currentStrokePoints[i].y)
-                            }
-                        }
-                        val strokeWidth = OverlayMetrics.BRUSH_BASE * (brushDensity / 50f) * refUnitPx
-                        drawPath(
-                            path = path,
-                            color = brushColor.copy(alpha = brushColor.alpha * brushOpacity / 100f),
-                            style = Stroke(
-                                width = strokeWidth,
-                                cap = StrokeCap.Round,
-                                join = StrokeJoin.Round
-                            )
-                        )
-                    }
-                }
 
-                // Render Movable Sticker Overlays with Delete (X), Rotate (🔄), and Enlarge (⤢ with zoom in/out drag gesture)
-                overlayItems.forEach { item ->
-                    // read straight from the item (single source of truth) so Undo / Redo can restore it
-                    val itemOffset = item.offset
-                    val itemRotation = item.rotation
-                    val itemScale = item.scale
-                    val isSelected = selectedOverlayId == item.id
+                    // Render Movable Sticker Overlays with Delete (X), Rotate (🔄), and Enlarge (⤢ with zoom in/out drag gesture)
+                    overlayItems.forEach { item ->
+                        // read straight from the item (single source of truth) so Undo / Redo can restore it
+                        val itemOffset = item.offset
+                        val itemRotation = item.rotation
+                        val itemScale = item.scale
+                        val isSelected = selectedOverlayId == item.id
 
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .offset { IntOffset(itemOffset.x.toInt(), itemOffset.y.toInt()) }
-                            .rotate(itemRotation)
-                            .scale(itemScale)
-                            .then(
-                                if (selectedTab != EditorTool.DRAW) {
-                                    Modifier.pointerInput(item.id) {
-                                        detectDragGestures { _, dragAmount ->
-                                            selectedOverlayId = item.id
-                                            overlayItems = overlayItems.map {
-                                                if (it.id == item.id) {
-                                                    when (it) {
-                                                        is OverlayItem.Emoji -> it.copy(offset = it.offset + dragAmount)
-                                                        is OverlayItem.Photo -> it.copy(offset = it.offset + dragAmount)
-                                                        is OverlayItem.Text -> it.copy(offset = it.offset + dragAmount)
-                                                    }
-                                                } else it
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    Modifier
-                                }
-                            )
-                            .clickable { selectedOverlayId = item.id }
-                            .border(
-                                width = if (isSelected) 1.5.dp else 0.dp,
-                                color = if (isSelected) Color(0xFF2563EB) else Color.Transparent,
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                            .padding(12.dp)
-                    ) {
                         Box(
                             modifier = Modifier
-                                .background(Color.Black.copy(alpha = OverlayMetrics.PILL_ALPHA), RoundedCornerShape(refDp(OverlayMetrics.PILL_RADIUS)))
-                                .padding(refDp(OverlayMetrics.PILL_PAD))
+                                .align(Alignment.Center)
+                                .offset { IntOffset(itemOffset.x.toInt(), itemOffset.y.toInt()) }
+                                .rotate(itemRotation)
+                                .scale(itemScale)
+                                .then(
+                                    if (selectedTab != EditorTool.DRAW) {
+                                        Modifier.pointerInput(item.id) {
+                                            detectDragGestures { _, dragAmount ->
+                                                selectedOverlayId = item.id
+                                                overlayItems = overlayItems.map {
+                                                    if (it.id == item.id) {
+                                                        when (it) {
+                                                            is OverlayItem.Emoji -> it.copy(offset = it.offset + dragAmount)
+                                                            is OverlayItem.Photo -> it.copy(offset = it.offset + dragAmount)
+                                                            is OverlayItem.Text -> it.copy(offset = it.offset + dragAmount)
+                                                        }
+                                                    } else it
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        Modifier
+                                    }
+                                )
+                                .clickable { selectedOverlayId = item.id }
+                                .border(
+                                    width = if (isSelected) 1.5.dp else 0.dp,
+                                    color = if (isSelected) Color(0xFF2563EB) else Color.Transparent,
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .padding(12.dp)
                         ) {
-                            when (item) {
-                                is OverlayItem.Emoji -> {
-                                    Text(text = item.emoji, fontSize = refSp(OverlayMetrics.EMOJI_FONT))
+                            Box(
+                                modifier = Modifier
+                                    .background(Color.Black.copy(alpha = OverlayMetrics.PILL_ALPHA), RoundedCornerShape(refDp(OverlayMetrics.PILL_RADIUS)))
+                                    .padding(refDp(OverlayMetrics.PILL_PAD))
+                            ) {
+                                when (item) {
+                                    is OverlayItem.Emoji -> {
+                                        Text(text = item.emoji, fontSize = refSp(OverlayMetrics.EMOJI_FONT))
+                                    }
+                                    is OverlayItem.Photo -> {
+                                        AsyncImage(
+                                            model = item.uri,
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(refDp(OverlayMetrics.PHOTO_SIZE)).clip(RoundedCornerShape(refDp(OverlayMetrics.PHOTO_RADIUS)))
+                                        )
+                                    }
+                                    is OverlayItem.Text -> {
+                                        val fontStyle = overlayTextStyle(item.font, item.textColor)
+                                        Text(text = item.text, style = fontStyle)
+                                    }
                                 }
-                                is OverlayItem.Photo -> {
-                                    AsyncImage(
-                                        model = item.uri,
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.size(refDp(OverlayMetrics.PHOTO_SIZE)).clip(RoundedCornerShape(refDp(OverlayMetrics.PHOTO_RADIUS)))
+                            }
+
+                            // Delete / Close Icon (Top-Right)
+                            if (isSelected) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 8.dp, y = (-8).dp)
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFEF4444))
+                                        .clickable {
+                                            overlayItems = overlayItems.filter { it.id != item.id }
+                                            if (selectedOverlayId == item.id) selectedOverlayId = null
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Delete",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(14.dp)
                                     )
                                 }
-                                is OverlayItem.Text -> {
-                                    val fontStyle = overlayTextStyle(item.font, item.textColor)
-                                    Text(text = item.text, style = fontStyle)
-                                }
-                            }
-                        }
 
-                        // Delete / Close Icon (Top-Right)
-                        if (isSelected) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = 8.dp, y = (-8).dp)
-                                    .size(24.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFEF4444))
-                                    .clickable {
-                                        overlayItems = overlayItems.filter { it.id != item.id }
-                                        if (selectedOverlayId == item.id) selectedOverlayId = null
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Delete",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-
-                            // Rotate Icon (Top-Left)
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopStart)
-                                    .offset(x = (-8).dp, y = (-8).dp)
-                                    .size(24.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF2563EB))
-                                    .clickable {
-                                        val newRotation = ((overlayItems.firstOrNull { it.id == item.id }?.rotation ?: itemRotation) + 15f) % 360f
-                                        overlayItems = overlayItems.map {
-                                            if (it.id == item.id) {
-                                                when (it) {
-                                                    is OverlayItem.Emoji -> it.copy(rotation = newRotation)
-                                                    is OverlayItem.Photo -> it.copy(rotation = newRotation)
-                                                    is OverlayItem.Text -> it.copy(rotation = newRotation)
-                                                }
-                                            } else it
-                                        }
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = "Rotate",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-
-                            // Enlarge / Scale Handle with drag gesture for zoomIn/zoomOut (Bottom-Right)
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .offset(x = 12.dp, y = 12.dp)
-                                    .size(26.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF22C55E))
-                                    .pointerInput(item.id) {
-                                        detectDragGestures { _, dragAmount ->
-                                            val scaleDelta = (dragAmount.x + dragAmount.y) * 0.005f
-                                            val newScale = ((overlayItems.firstOrNull { it.id == item.id }?.scale ?: itemScale) + scaleDelta).coerceIn(0.4f, 3.5f)
+                                // Rotate Icon (Top-Left)
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .offset(x = (-8).dp, y = (-8).dp)
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF2563EB))
+                                        .clickable {
+                                            val newRotation = ((overlayItems.firstOrNull { it.id == item.id }?.rotation ?: itemRotation) + 15f) % 360f
                                             overlayItems = overlayItems.map {
                                                 if (it.id == item.id) {
                                                     when (it) {
-                                                        is OverlayItem.Emoji -> it.copy(scale = newScale)
-                                                        is OverlayItem.Photo -> it.copy(scale = newScale)
-                                                        is OverlayItem.Text -> it.copy(scale = newScale)
+                                                        is OverlayItem.Emoji -> it.copy(rotation = newRotation)
+                                                        is OverlayItem.Photo -> it.copy(rotation = newRotation)
+                                                        is OverlayItem.Text -> it.copy(rotation = newRotation)
                                                     }
                                                 } else it
                                             }
-                                        }
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.OpenInFull,
-                                    contentDescription = "Enlarge / Scale",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(14.dp)
-                                )
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Refresh,
+                                        contentDescription = "Rotate",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+
+                                // Enlarge / Scale Handle with drag gesture for zoomIn/zoomOut (Bottom-Right)
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .offset(x = 12.dp, y = 12.dp)
+                                        .size(26.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF22C55E))
+                                        .pointerInput(item.id) {
+                                            detectDragGestures { _, dragAmount ->
+                                                val scaleDelta = (dragAmount.x + dragAmount.y) * 0.005f
+                                                val newScale = ((overlayItems.firstOrNull { it.id == item.id }?.scale ?: itemScale) + scaleDelta).coerceIn(0.4f, 3.5f)
+                                                overlayItems = overlayItems.map {
+                                                    if (it.id == item.id) {
+                                                        when (it) {
+                                                            is OverlayItem.Emoji -> it.copy(scale = newScale)
+                                                            is OverlayItem.Photo -> it.copy(scale = newScale)
+                                                            is OverlayItem.Text -> it.copy(scale = newScale)
+                                                        }
+                                                    } else it
+                                                }
+                                            }
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.OpenInFull,
+                                        contentDescription = "Enlarge / Scale",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
                             }
                         }
                     }
-                }
 
-                // Render Movable Text Sticker
-                if (collageText.isNotBlank()) {
-                    val fontStyle = when (selectedFont) {
-                        "Script" -> TextStyle(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = textColor)
-                        "Bold" -> TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, color = textColor)
-                        "Retro" -> TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = textColor)
-                        "Serif" -> TextStyle(fontFamily = FontFamily.Serif, fontSize = 28.sp, color = textColor)
-                        "Neon" -> TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = textColor, shadow = Shadow(color = textColor, blurRadius = 16f))
-                        else -> TextStyle(fontWeight = FontWeight.Medium, fontSize = 26.sp, color = textColor)
-                    }
+                    // Render Movable Text Sticker
+                    if (collageText.isNotBlank()) {
+                        val fontStyle = when (selectedFont) {
+                            "Script" -> TextStyle(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = textColor)
+                            "Bold" -> TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, color = textColor)
+                            "Retro" -> TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = textColor)
+                            "Serif" -> TextStyle(fontFamily = FontFamily.Serif, fontSize = 28.sp, color = textColor)
+                            "Neon" -> TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = textColor, shadow = Shadow(color = textColor, blurRadius = 16f))
+                            else -> TextStyle(fontWeight = FontWeight.Medium, fontSize = 26.sp, color = textColor)
+                        }
 
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .offset { IntOffset(textOffset.x.toInt(), textOffset.y.toInt()) }
-                            .then(
-                                if (selectedTab != EditorTool.DRAW) {
-                                    Modifier.pointerInput(Unit) {
-                                        detectDragGestures { _, dragAmount ->
-                                            textOffset += dragAmount
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .offset { IntOffset(textOffset.x.toInt(), textOffset.y.toInt()) }
+                                .then(
+                                    if (selectedTab != EditorTool.DRAW) {
+                                        Modifier.pointerInput(Unit) {
+                                            detectDragGestures { _, dragAmount ->
+                                                textOffset += dragAmount
+                                            }
                                         }
+                                    } else {
+                                        Modifier
                                     }
-                                } else {
-                                    Modifier
-                                }
+                                )
+                                .border(1.5.dp, Color(0xFF2563EB), RoundedCornerShape(4.dp))
+                                .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = collageText,
+                                style = fontStyle
                             )
-                            .border(1.5.dp, Color(0xFF2563EB), RoundedCornerShape(4.dp))
-                            .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                    ) {
-                        Text(
-                            text = collageText,
-                            style = fontStyle
-                        )
+                        }
                     }
                 }
             }
@@ -2059,33 +2077,36 @@ fun CollageEditorScreen(
             )
 
             Box(modifier = Modifier.fillMaxSize().zIndex(100f).background(Color.White)) {
-                ExportShareScreen(
-                    project = project,
-                    layoutId = currentLayoutId,
-                    selectedPhotos = currentPhotos,
-                    slots = currentSlots,
-                    spacingDp = borderSettings.spacing,
-                    outerSpacingDp = borderSettings.outerSpacing,
-                    cornerRadiusDp = borderSettings.cornerRadius,
-                    filterPreset = selectedPreset,
-                    filterIntensity = filterIntensity,
-                    backgroundPhoto = selectedBackgroundPhoto,
-                    backgroundFade = backgroundFade,
-                    backgroundColor = canvasBgColor,
-                    backgroundGradientColors = canvasBgGradientColors,
-                    aspectRatioWidth = aspectRatio.widthRatio,
-                    aspectRatioHeight = aspectRatio.heightRatio,
-                    adjustValues = adjustValues,
-                    overlayItems = overlayItems,
-                    drawStrokes = drawStrokes,
-                    collageText = collageText,
-                    textColor = textColor,
-                    selectedFont = selectedFont,
-                    textOffset = textOffset,
-                    onHome = { showExportDialog = false; onBack() },
-                    onBack = { showExportDialog = false },
-                    onCreateAnother = { showExportDialog = false; onBack() }
-                )
+                // export screen is still hard-coded light -> keep its Material parts light
+                LightThemeIsland {
+                    ExportShareScreen(
+                        project = project,
+                        layoutId = currentLayoutId,
+                        selectedPhotos = currentPhotos,
+                        slots = currentSlots,
+                        spacingDp = borderSettings.spacing,
+                        outerSpacingDp = borderSettings.outerSpacing,
+                        cornerRadiusDp = borderSettings.cornerRadius,
+                        filterPreset = selectedPreset,
+                        filterIntensity = filterIntensity,
+                        backgroundPhoto = selectedBackgroundPhoto,
+                        backgroundFade = backgroundFade,
+                        backgroundColor = canvasBgColor,
+                        backgroundGradientColors = canvasBgGradientColors,
+                        aspectRatioWidth = aspectRatio.widthRatio,
+                        aspectRatioHeight = aspectRatio.heightRatio,
+                        adjustValues = adjustValues,
+                        overlayItems = overlayItems,
+                        drawStrokes = drawStrokes,
+                        collageText = collageText,
+                        textColor = textColor,
+                        selectedFont = selectedFont,
+                        textOffset = textOffset,
+                        onHome = { showExportDialog = false; onBack() },
+                        onBack = { showExportDialog = false },
+                        onCreateAnother = { showExportDialog = false; onBack() }
+                    )
+                }
             }
         }
     }
@@ -2128,7 +2149,7 @@ fun getFilterTintColor(preset: String): Color {
 
 @Composable
 fun LayoutThumbnailPreview(layoutId: String, isSelected: Boolean) {
-    val strokeColor = if (isSelected) Color(0xFF2563EB) else Color(0xFF64748B)
+    val strokeColor = if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B))
     val strokeWidth = if (isSelected) 2.5f else 1.5f
 
     val repository = remember { com.oem.collagekmpapp.data.LayoutRepository() }
@@ -2187,21 +2208,21 @@ private fun CollagePhotoStrip(
     val sel = selectedIndex?.takeIf { it in photos.indices }
     LaunchedEffect(sel) { if (sel != null) listState.animateScrollToItem(sel) }
 
-    Column(Modifier.fillMaxWidth().background(Color.White)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE2E8F0)))
+    Column(Modifier.fillMaxWidth().background(EditorColors.toolbar(Color.White))) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(EditorColors.canvas(Color(0xFFE2E8F0))))
         Row(
-            Modifier.fillMaxWidth().height(36.dp).padding(start = 14.dp, end = 4.dp),
+            Modifier.fillMaxWidth().height(32.dp).padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
                 Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onToggle).padding(vertical = 6.dp, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Photos · ${photos.size}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF475569))
+                Text("Photos · ${photos.size}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF475569)))
                 Icon(
                     if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
                     contentDescription = if (expanded) "Hide photo strip" else "Show photo strip",
-                    tint = Color(0xFF64748B), modifier = Modifier.size(18.dp)
+                    tint = EditorColors.secondary(Color(0xFF64748B)), modifier = Modifier.size(18.dp)
                 )
             }
             Spacer(Modifier.weight(1f))
@@ -2218,12 +2239,17 @@ private fun CollagePhotoStrip(
                 IconButton(onClick = { onDelete(sel) }, enabled = photos.size > 1, modifier = Modifier.size(34.dp)) {
                     Icon(
                         Icons.Default.Delete, "Delete photo",
-                        tint = if (photos.size > 1) Color(0xFFEF4444) else Color(0xFFCBD5E1), modifier = Modifier.size(20.dp)
+                        tint = if (photos.size > 1) Color(0xFFEF4444) else EditorColors.border(Color(0xFFCBD5E1)), modifier = Modifier.size(20.dp)
                     )
                 }
             }
         }
-        if (expanded) {
+        // smooth expand / collapse (the header with the toggle always stays visible)
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
             LazyRow(
                 state = listState,
                 modifier = Modifier.fillMaxWidth(),
@@ -2233,9 +2259,9 @@ private fun CollagePhotoStrip(
                 items(count = photos.size, key = { "$it|${photos[it]}" }) { i ->
                     val isSel = i == sel
                     Box(
-                        Modifier.size(56.dp).clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFFE2E8F0))
-                            .border(if (isSel) 2.5.dp else 1.dp, if (isSel) Color(0xFF2563EB) else Color(0xFFCBD5E1), RoundedCornerShape(10.dp))
+                        Modifier.size(48.dp).clip(RoundedCornerShape(10.dp))
+                            .background(EditorColors.canvas(Color(0xFFE2E8F0)))
+                            .border(if (isSel) 2.5.dp else 1.dp, if (isSel) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), RoundedCornerShape(10.dp))
                             .clickable { onSelect(if (isSel) null else i) }
                     ) {
                         AsyncImage(
@@ -2251,15 +2277,15 @@ private fun CollagePhotoStrip(
                 }
                 item {
                     Box(
-                        Modifier.size(56.dp).clip(RoundedCornerShape(10.dp))
-                            .background(if (canAdd) Color(0xFFEFF6FF) else Color(0xFFF1F5F9))
-                            .border(1.dp, if (canAdd) Color(0xFF93C5FD) else Color(0xFFE2E8F0), RoundedCornerShape(10.dp))
+                        Modifier.size(48.dp).clip(RoundedCornerShape(10.dp))
+                            .background(if (canAdd) EditorColors.selected(Color(0xFFEFF6FF)) else EditorColors.chip(Color(0xFFF1F5F9)))
+                            .border(1.dp, if (canAdd) Color(0xFF93C5FD) else EditorColors.canvas(Color(0xFFE2E8F0)), RoundedCornerShape(10.dp))
                             .clickable(enabled = canAdd, onClick = onAdd),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Default.Add, "Add photos",
-                            tint = if (canAdd) Color(0xFF2563EB) else Color(0xFFCBD5E1)
+                            tint = if (canAdd) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1))
                         )
                     }
                 }
@@ -2276,8 +2302,8 @@ private fun CollageResetButton(enabled: Boolean, onClick: () -> Unit) {
         enabled = enabled,
         shape = RoundedCornerShape(20.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF2563EB), disabledContentColor = Color(0xFFCBD5E1)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) Color(0xFF2563EB) else Color(0xFFE2E8F0)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF2563EB), disabledContentColor = EditorColors.border(Color(0xFFCBD5E1))),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) Color(0xFF2563EB) else EditorColors.canvas(Color(0xFFE2E8F0))),
         modifier = Modifier.height(30.dp)
     ) {
         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))

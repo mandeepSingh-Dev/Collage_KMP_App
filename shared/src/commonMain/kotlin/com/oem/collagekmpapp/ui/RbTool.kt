@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.oem.collagekmpapp.BackHandler
+import com.oem.collagekmpapp.LightThemeIsland
+import com.oem.collagekmpapp.SyncNeuSystemTheme
 import com.oem.collagekmpapp.BgMaskStroke
 import com.oem.collagekmpapp.MASK_ANALYSIS_SIDE
 import com.oem.collagekmpapp.MaskPixels
@@ -159,14 +161,14 @@ private fun RbChip(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Color(0xFF0F172A) else Color(0xFFF1F5F9))
+            .background(if (selected) EditorColors.chipSelected(Color(0xFF0F172A)) else EditorColors.chip(Color(0xFFF1F5F9)))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp)
     ) {
         Text(
             text, fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Color.White else Color(0xFF334155)
+            color = if (selected) Color.White else EditorColors.secondary(Color(0xFF334155))
         )
     }
 }
@@ -180,6 +182,8 @@ fun RemoveBackgroundScreen(
     onBack: () -> Unit
 ) {
     com.oem.collagekmpapp.LogScreenFile("RbTool.kt")
+    // keeps NeuColors' "System" theme in sync with the OS -> editor chrome follows Light / Dark
+    SyncNeuSystemTheme()
     val exporter = rememberBackgroundRemovalExporter()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -312,7 +316,7 @@ fun RemoveBackgroundScreen(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFFF8FAFC))
+                    .background(EditorColors.panel(Color(0xFFF8FAFC)))
                     .navigationBarsPadding()   // keep the controls above the system navigation bar
                     .heightIn(max = 300.dp)
                     .verticalScroll(rememberScrollState())
@@ -321,7 +325,7 @@ fun RemoveBackgroundScreen(
             ) {
                 // universal Reset: strokes, brush size / offset, preview background and tool back to their defaults
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Eraser tools", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
+                    Text("Eraser tools", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF1E293B)))
                     RbResetButton(enabled = strokes.isNotEmpty() || brushSize != 40f || brushOffset != 40f || previewBg != RbPreviewBg.CHECKER || tool != RbTool.ERASER || zoom > 1.05f || wandTolerance != 30f || wandRestore) {
                         strokes = emptyList(); redoStack = emptyList(); current = emptyList(); cursor = null
                         brushSize = 40f; brushOffset = 40f; previewBg = RbPreviewBg.CHECKER; tool = RbTool.ERASER
@@ -342,12 +346,12 @@ fun RemoveBackgroundScreen(
                         RbChip("Restore area", wandRestore) { wandRestore = true }
                     }
                     Column(Modifier.fillMaxWidth()) {
-                        Text("Wand tolerance: ${wandTolerance.toInt()}%", fontSize = 11.sp, color = Color(0xFF334155))
+                        Text("Wand tolerance: ${wandTolerance.toInt()}%", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                         FluidSlider(
                             value = wandTolerance, onValueChange = { wandTolerance = it },
                             valueRange = 10f..50f, modifier = Modifier.fillMaxWidth().height(36.dp)
                         )
-                        Text("Tap a colour on the photo to select its connected area.", fontSize = 10.sp, color = Color(0xFF64748B))
+                        Text("Tap a colour on the photo to select its connected area.", fontSize = 10.sp, color = EditorColors.secondary(Color(0xFF64748B)))
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -357,21 +361,21 @@ fun RemoveBackgroundScreen(
                 }
 
                 Column(Modifier.fillMaxWidth()) {
-                    Text("Brush size: ${brushSize.toInt()}", fontSize = 11.sp, color = Color(0xFF334155))
+                    Text("Brush size: ${brushSize.toInt()}", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                     FluidSlider(
                         value = brushSize, onValueChange = { brushSize = it },
                         valueRange = 8f..120f, modifier = Modifier.fillMaxWidth().height(36.dp)
                     )
                 }
                 Column(Modifier.fillMaxWidth()) {
-                    Text("Brush offset: ${brushOffset.toInt()} (distance above your finger)", fontSize = 11.sp, color = Color(0xFF334155))
+                    Text("Brush offset: ${brushOffset.toInt()} (distance above your finger)", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                     FluidSlider(
                         value = brushOffset, onValueChange = { brushOffset = it },
                         valueRange = 0f..120f, modifier = Modifier.fillMaxWidth().height(36.dp)
                     )
                 }
 
-                Text("Preview background", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+                Text("Preview background", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF64748B)))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RbPreviewBg.entries.forEach { b -> RbChip(b.label, previewBg == b) { previewBg = b } }
                 }
@@ -379,7 +383,7 @@ fun RemoveBackgroundScreen(
         }
     ) { inner ->
         BoxWithConstraints(
-            Modifier.fillMaxSize().background(Color(0xFFE2E8F0)).padding(inner).padding(12.dp),
+            Modifier.fillMaxSize().background(EditorColors.canvas(Color(0xFFE2E8F0))).padding(inner).padding(12.dp),
             contentAlignment = Alignment.Center
         ) {
             val cw = minOf(maxWidth, maxHeight * aspect)
@@ -559,11 +563,11 @@ fun RemoveBackgroundScreen(
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White)
+                            .background(EditorColors.toolbar(Color.White))
                             .clickable { zoom = 1f; pan = Offset.Zero }
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        Text("[ 100% ]", color = Color(0xFF0F172A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("[ 100% ]", color = EditorColors.primary(Color(0xFF0F172A)), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -577,23 +581,46 @@ fun RemoveBackgroundScreen(
                 usePlatformDefaultWidth = false,
             )
         ) {
-            UnifiedExportScreen(
-                previewAspect = aspect,
-                forcePng = true,
-                shareFallbackUri = photoUri,
-                onBack = { showExport = false },
-                onExport = { longSide, format, onResult ->
-                    exporter.export(photoUri, strokes) { result -> onResult(result) }
-                }
-            ) {
-                // checkerboard behind the photo, replaced by the real exported PNG after saving
-                Box(Modifier.fillMaxSize().background(Color(0xFFE2E8F0))) {
-                    AsyncImage(
-                        model = photoUri,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize()
-                    )
+            // export screen is still hard-coded light -> keep its Material parts light
+            LightThemeIsland {
+                UnifiedExportScreen(
+                    previewAspect = aspect,
+                    forcePng = true,
+                    shareFallbackUri = photoUri,
+                    onBack = { showExport = false },
+                    onExport = { longSide, format, onResult ->
+                        exporter.export(photoUri, strokes) { result -> onResult(result) }
+                    }
+                ) {
+                    // checkerboard + the photo with the erase / restore mask applied (same mask drawing as the editor,
+                    // strokes are normalized so they scale to the preview). Replaced by the real exported PNG after saving.
+                    // Preview only - the exporter is untouched.
+                    Box(Modifier.fillMaxSize().background(Color(0xFFE2E8F0))) {
+                        Canvas(Modifier.fillMaxSize()) { rbDrawPreviewBackground(RbPreviewBg.CHECKER) }
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                .drawWithContent {
+                                    drawContent()
+                                    drawIntoCanvas { canvas ->
+                                        val maskPaint = Paint().apply { blendMode = BlendMode.DstIn }
+                                        canvas.saveLayer(Rect(0f, 0f, size.width, size.height), maskPaint)
+                                        drawRect(Color.White)
+                                        strokes.forEach { rbDrawMaskStroke(it) }
+                                        canvas.restore()
+                                    }
+                                }
+                        ) {
+                            AsyncImage(
+                                model = photoUri,
+                                contentDescription = null,
+                                // the preview box already has the photo's aspect ratio -> FillBounds = same mapping as the editor
+                                contentScale = ContentScale.FillBounds,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                    }
                 }
             }
         }

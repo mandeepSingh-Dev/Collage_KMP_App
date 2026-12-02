@@ -120,6 +120,8 @@ import com.oem.collagekmpapp.PhotoColorEngine
 import com.oem.collagekmpapp.USE_LEGACY_EXPORT_DIALOG
 import com.oem.collagekmpapp.UndoRedoActions
 import com.oem.collagekmpapp.BackHandler
+import com.oem.collagekmpapp.LightThemeIsland
+import com.oem.collagekmpapp.SyncNeuSystemTheme
 import com.oem.collagekmpapp.UnifiedExportScreen
 import com.oem.collagekmpapp.components.FluidSlider
 import com.oem.collagekmpapp.model.*
@@ -477,14 +479,14 @@ private fun SpChip(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Color(0xFF0F172A) else Color(0xFFF1F5F9))
+            .background(if (selected) EditorColors.chipSelected(Color(0xFF0F172A)) else EditorColors.chip(Color(0xFFF1F5F9)))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(
             text, fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Color.White else Color(0xFF334155)
+            color = if (selected) Color.White else EditorColors.secondary(Color(0xFF334155))
         )
     }
 }
@@ -496,7 +498,7 @@ private fun SpColorRow(selected: Color?, onPick: (Color) -> Unit) {
             val isSel = selected == col
             Box(
                 Modifier.size(28.dp).clip(CircleShape).background(col)
-                    .border(if (isSel) 2.5.dp else 1.dp, if (isSel) Color(0xFF2563EB) else Color(0xFFCBD5E1), CircleShape)
+                    .border(if (isSel) 2.5.dp else 1.dp, if (isSel) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), CircleShape)
                     .clickable { onPick(col) }
             )
         }
@@ -505,15 +507,15 @@ private fun SpColorRow(selected: Color?, onPick: (Color) -> Unit) {
 
 @Composable
 private fun SpLabel(text: String) =
-    Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+    Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF64748B)))
 
 @Composable
-private fun SpHint(text: String) = Text(text, fontSize = 12.sp, color = Color(0xFF64748B))
+private fun SpHint(text: String) = Text(text, fontSize = 12.sp, color = EditorColors.secondary(Color(0xFF64748B)))
 
 @Composable
 private fun SpSliderRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Text(label, fontSize = 11.sp, color = Color(0xFF334155))
+        Text(label, fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
         FluidSlider(value = value, onValueChange = onChange, valueRange = range, modifier = Modifier.fillMaxWidth().height(36.dp))
     }
 }
@@ -550,7 +552,7 @@ private fun SpRotationWheel(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Straighten: ${spFmtAngle(angle)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+            Text("Straighten: ${spFmtAngle(angle)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A)))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SpChip("−0.5°", false) { onNudge(-0.5f) }
                 SpChip("+0.5°", false) { onNudge(0.5f) }
@@ -798,6 +800,8 @@ fun SinglePhotoEditorScreen(
     onBack: () -> Unit
 ) {
     com.oem.collagekmpapp.LogScreenFile("SpTool.kt")
+    // keeps NeuColors' "System" theme in sync with the OS -> editor chrome follows Light / Dark
+    SyncNeuSystemTheme()
     val exporter = rememberSinglePhotoExporter()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -1124,14 +1128,14 @@ fun SinglePhotoEditorScreen(
         },
         bottomBar = {
             // navigationBarsPadding: keeps the tool row above the gesture / 3-button bar (edge-to-edge)
-            Column(Modifier.background(Color.White).navigationBarsPadding()) {
+            Column(Modifier.background(EditorColors.toolbar(Color.White)).navigationBarsPadding()) {
                 Column(
-                    Modifier.fillMaxWidth().height(264.dp).background(Color(0xFFF8FAFC))
+                    Modifier.fillMaxWidth().height(264.dp).background(EditorColors.panel(Color(0xFFF8FAFC)))
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     // universal per-tool Reset
                     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(tool.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
+                        Text(tool.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF1E293B)))
                         SpResetButton(enabled = toolIsDirty, onClick = resetTool)
                     }
                     Column(
@@ -1241,7 +1245,7 @@ fun SinglePhotoEditorScreen(
                                 ) {
                                     Text(
                                         "$adjustItem: ${if (cur > 0 && def.isBipolar) "+" else ""}${cur.toInt()}%",
-                                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A)
+                                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A))
                                     )
                                     Text("Reset all", fontSize = 12.sp, color = Color(0xFF2563EB),
                                         modifier = Modifier.clickable { adjustValues = emptyMap() })
@@ -1302,7 +1306,7 @@ fun SinglePhotoEditorScreen(
                                     // eye: show / hide the control-point circles (shown by default)
                                     Row(
                                         Modifier.clip(RoundedCornerShape(20.dp))
-                                            .background(if (showPoints) Color(0xFF0F172A) else Color(0xFFF1F5F9))
+                                            .background(if (showPoints) EditorColors.chipSelected(Color(0xFF0F172A)) else EditorColors.chip(Color(0xFFF1F5F9)))
                                             .clickable { showPoints = !showPoints }
                                             .padding(horizontal = 12.dp, vertical = 6.dp),
                                         verticalAlignment = Alignment.CenterVertically
@@ -1310,14 +1314,14 @@ fun SinglePhotoEditorScreen(
                                         Icon(
                                             if (showPoints) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                                             contentDescription = if (showPoints) "Hide control points" else "Show control points",
-                                            tint = if (showPoints) Color.White else Color(0xFF334155),
+                                            tint = if (showPoints) Color.White else EditorColors.secondary(Color(0xFF334155)),
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
                                             if (showPoints) "Points shown" else "Points hidden", fontSize = 12.sp,
                                             fontWeight = FontWeight.Medium,
-                                            color = if (showPoints) Color.White else Color(0xFF334155)
+                                            color = if (showPoints) Color.White else EditorColors.secondary(Color(0xFF334155))
                                         )
                                     }
                                     SpChip("Delete point", false) {
@@ -1442,7 +1446,7 @@ fun SinglePhotoEditorScreen(
                                     gridItems(SpStickers[stickerCategory].orEmpty()) { e ->
                                         Box(
                                             Modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp))
-                                                .background(Color.White).border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(10.dp))
+                                                .background(EditorColors.toolbar(Color.White)).border(1.dp, EditorColors.border(Color(0xFFCBD5E1)), RoundedCornerShape(10.dp))
                                                 .clickable {
                                                     val n = newFreestyleEmoji(e)
                                                     overlays = overlays + n
@@ -1458,7 +1462,7 @@ fun SinglePhotoEditorScreen(
                                 val st = selected?.takeIf { it.kind == FreestyleItemKind.TEXT }
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Text("+ Add Text", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B),
+                                    Text("+ Add Text", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF1E293B)),
                                         modifier = Modifier.clickable { editingTextId = null; textDialogOpen = true })
                                     if (st != null) Text("Edit text", fontSize = 12.sp, color = Color(0xFF2563EB),
                                         modifier = Modifier.clickable { editingTextId = st.id; textDialogOpen = true })
@@ -1493,7 +1497,7 @@ fun SinglePhotoEditorScreen(
                                         Box(
                                             Modifier.size(32.dp).clip(CircleShape)
                                                 .background(Brush.linearGradient(g.map { Color(it.toInt()) }))
-                                                .border(if (bgGradient == g) 2.5.dp else 1.dp, if (bgGradient == g) Color(0xFF2563EB) else Color(0xFFCBD5E1), CircleShape)
+                                                .border(if (bgGradient == g) 2.5.dp else 1.dp, if (bgGradient == g) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), CircleShape)
                                                 .clickable { bgGradient = g; bgBlurPhoto = false }
                                         )
                                     }
@@ -1534,14 +1538,14 @@ fun SinglePhotoEditorScreen(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                                .background(if (sel) Color(0xFFEFF6FF) else Color.Transparent)
+                                .background(if (sel) EditorColors.selected(Color(0xFFEFF6FF)) else Color.Transparent)
                                 .clickable { tool = t; if (t != SpTool.TEXT && t != SpTool.STICKERS) selectedId = null }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Icon(t.icon, null, tint = if (sel) Color(0xFF2563EB) else Color(0xFF64748B), modifier = Modifier.size(18.dp))
+                            Icon(t.icon, null, tint = if (sel) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B)), modifier = Modifier.size(18.dp))
                             Spacer(Modifier.height(2.dp))
                             Text(t.label, fontSize = 10.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                color = if (sel) Color(0xFF2563EB) else Color(0xFF64748B))
+                                color = if (sel) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B)))
                         }
                     }
                 }
@@ -1549,7 +1553,7 @@ fun SinglePhotoEditorScreen(
         }
     ) { inner ->
         BoxWithConstraints(
-            Modifier.fillMaxSize().background(Color(0xFFE2E8F0)).padding(inner).padding(12.dp),
+            Modifier.fillMaxSize().background(EditorColors.canvas(Color(0xFFE2E8F0))).padding(inner).padding(12.dp),
             contentAlignment = Alignment.Center
         ) {
             val cw = minOf(maxWidth, maxHeight * canvasRatio)
@@ -2190,24 +2194,27 @@ fun SinglePhotoEditorScreen(
         val eid = editingTextId
         val editing = overlays.firstOrNull { it.id == eid }
         key(eid) {
-            SpTextDialog(
-                isEdit = eid != null,
-                initialText = editing?.content ?: "",
-                initialFont = editing?.fontName ?: defaultText.fontName,
-                initialColor = Color((editing?.colorLong ?: defaultText.colorLong).toInt()),
-                onDismiss = { textDialogOpen = false },
-                onConfirm = { text, font, color ->
-                    val argb = color.toArgb().toLong() and 0xFFFFFFFFL
-                    if (eid != null) {
-                        updateOverlay(eid) { it.copy(content = text, fontName = font, colorLong = argb) }
-                    } else {
-                        val n = newFreestyleText(text).copy(fontName = font, colorLong = argb)
-                        overlays = overlays + n
-                        selectedId = n.id
+            // text dialog is a white card -> keep its text field / buttons light
+            LightThemeIsland {
+                SpTextDialog(
+                    isEdit = eid != null,
+                    initialText = editing?.content ?: "",
+                    initialFont = editing?.fontName ?: defaultText.fontName,
+                    initialColor = Color((editing?.colorLong ?: defaultText.colorLong).toInt()),
+                    onDismiss = { textDialogOpen = false },
+                    onConfirm = { text, font, color ->
+                        val argb = color.toArgb().toLong() and 0xFFFFFFFFL
+                        if (eid != null) {
+                            updateOverlay(eid) { it.copy(content = text, fontName = font, colorLong = argb) }
+                        } else {
+                            val n = newFreestyleText(text).copy(fontName = font, colorLong = argb)
+                            overlays = overlays + n
+                            selectedId = n.id
+                        }
+                        textDialogOpen = false
                     }
-                    textDialogOpen = false
-                }
-            )
+                )
+            }
         }
     }
 
@@ -2219,22 +2226,93 @@ fun SinglePhotoEditorScreen(
                 usePlatformDefaultWidth = false,
             )
         ) {
-            UnifiedExportScreen(
-                previewAspect = (ratioOverride ?: visualCroppedRatio).coerceIn(0.2f, 5f),
-                shareFallbackUri = photoUri,
-                onBack = { showExport = false },
-                onExport = { longSide, format, onResult ->
-                    selectedId = null
-                    exporter.export(buildEdit(), longSide, format) { result -> onResult(result) }
+            // export screen is still hard-coded light -> keep its Material parts light
+            LightThemeIsland {
+                UnifiedExportScreen(
+                    previewAspect = (ratioOverride ?: visualCroppedRatio).coerceIn(0.2f, 5f),
+                    shareFallbackUri = photoUri,
+                    onBack = { showExport = false },
+                    onExport = { longSide, format, onResult ->
+                        selectedId = null
+                        exporter.export(buildEdit(), longSide, format) { result -> onResult(result) }
+                    }
+                ) {
+                    // before saving: the FULLY edited photo (same layers as the editor canvas, re-laid out at the
+                    // preview size: backdrop, crop / rotate / flip / scale, filter + adjust + tools, spotlight blur,
+                    // perspective, stickers + text, doodles). After saving: the real exported file.
+                    // Preview only - the exporter (buildEdit) is untouched.
+                    BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp))) {
+                        val pw = constraints.maxWidth.toFloat()
+                        val ph = constraints.maxHeight.toFloat()
+                        // ---- backdrop
+                        when {
+                            bgBlurPhoto -> AsyncImage(
+                                model = rememberPhotoRequest(photoUri, 512),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                                    .blur(with(density) { (bgBlur / 100f * 0.05f * pw).toDp() }, BlurredEdgeTreatment.Unbounded)
+                            )
+                            bgGradient.size >= 2 -> Box(Modifier.fillMaxSize().background(Brush.linearGradient(bgGradient.map { Color(it.toInt()) })))
+                            else -> Box(Modifier.fillMaxSize().background(bgColor))
+                        }
+                        Canvas(Modifier.fillMaxSize()) { spDrawTexture(bgTexture) }
+
+                        if (pw > 0f && ph > 0f) {
+                            val previewPhoto: @Composable (Boolean) -> Unit = { blurred ->
+                                val blurDp = with(density) { (blurAmount / 100f * 0.04f * pw).toDp() }
+                                Box(Modifier.fillMaxSize().then(if (blurred) Modifier.blur(blurDp, BlurredEdgeTreatment.Unbounded) else Modifier)) {
+                                    SpPhotoLayer(
+                                        photoUri, crop, imgAspect, fit, quarterTurns, fineAngle, flipH, flipV,
+                                        scaleH / 100f, scaleV / 100f, centerScale / 100f, pw, ph, photoFilter, vignette,
+                                        matrix = photoMatrix, effects = photoFx,
+                                        lens = tools.lens, selective = tools.selective
+                                    ) { }   // the preview never changes the measured image aspect
+                                }
+                            }
+                            // ---- perspective (fill for the uncovered areas, then the warped photo)
+                            val previewPersp = remember(tools.perspective, pw, ph) {
+                                perspectiveMatrix(tools.perspective.quad(pw, ph), pw, ph)?.let { Matrix(it) }
+                            }
+                            val previewPerspOn = previewPersp != null && !tools.perspective.isIdentity
+                            if (previewPerspOn) {
+                                when (tools.perspective.fill) {
+                                    PerspectiveFill.SMART -> AsyncImage(
+                                        model = rememberPhotoRequest(photoUri, 512), contentDescription = null, contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize().blur(with(density) { (0.05f * pw).toDp() }, BlurredEdgeTreatment.Unbounded)
+                                    )
+                                    PerspectiveFill.WHITE -> Box(Modifier.fillMaxSize().background(Color.White))
+                                    PerspectiveFill.BLACK -> Box(Modifier.fillMaxSize().background(Color.Black))
+                                }
+                            }
+                            Box(Modifier.fillMaxSize().then(if (previewPerspOn && previewPersp != null) Modifier.spPerspective(previewPersp) else Modifier)) {
+                                // ---- spotlight blur
+                                if (!blurOn) {
+                                    previewPhoto(false)
+                                } else {
+                                    val cx = blurCx * pw
+                                    val cy = blurCy * ph
+                                    val rr = blurR * pw
+                                    if (blurInside) {
+                                        previewPhoto(false)
+                                        Box(Modifier.fillMaxSize().spCircleMask(cx, cy, rr, blurFeather)) { previewPhoto(true) }
+                                    } else {
+                                        previewPhoto(true)
+                                        Box(Modifier.fillMaxSize().spCircleMask(cx, cy, rr, blurFeather)) { previewPhoto(false) }
+                                    }
+                                }
+                            }
+                            // ---- text + stickers (never shown as selected)
+                            overlays.forEach { item -> key(item.id) { SpOverlayView(item, pw, ph, false) } }
+                            // ---- doodles
+                            Canvas(Modifier.fillMaxSize()) {
+                                strokes.forEach { s ->
+                                    if (!s.isEraser) spDrawStroke(s.points.map { Offset(it.x, it.y) }, Color(s.colorLong.toInt()), s.strokeWidthRatio)
+                                }
+                            }
+                        }
+                    }
                 }
-            ) {
-                // before saving: the photo being edited; after saving: the real exported file
-                coil3.compose.AsyncImage(
-                    model = rememberPhotoRequest(photoUri, 1024),
-                    contentDescription = null,
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
-                )
             }
         }
     }
@@ -2286,15 +2364,15 @@ fun SinglePhotoEditorScreen(
 private fun SpRatioTile(name: String, badge: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.width(76.dp).height(56.dp).clip(RoundedCornerShape(10.dp))
-            .background(if (selected) Color(0xFFEFF6FF) else Color.White)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Color(0xFF2563EB) else Color(0xFFCBD5E1), RoundedCornerShape(10.dp))
+            .background(if (selected) EditorColors.selected(Color(0xFFEFF6FF)) else EditorColors.toolbar(Color.White))
+            .border(if (selected) 2.dp else 1.dp, if (selected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), RoundedCornerShape(10.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(name, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                color = if (selected) Color(0xFF1D4ED8) else Color(0xFF1E293B))
-            if (badge.isNotEmpty()) Text(badge, fontSize = 9.sp, color = Color(0xFF64748B))
+                color = if (selected) Color(0xFF1D4ED8) else EditorColors.primary(Color(0xFF1E293B)))
+            if (badge.isNotEmpty()) Text(badge, fontSize = 9.sp, color = EditorColors.secondary(Color(0xFF64748B)))
         }
     }
 }
@@ -2303,7 +2381,7 @@ private fun SpColorChip(text: String, swatch: Color, selected: Boolean, onClick:
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Color(0xFF0F172A) else Color(0xFFF1F5F9))
+            .background(if (selected) EditorColors.chipSelected(Color(0xFF0F172A)) else EditorColors.chip(Color(0xFFF1F5F9)))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2313,7 +2391,7 @@ private fun SpColorChip(text: String, swatch: Color, selected: Boolean, onClick:
         Text(
             text, fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Color.White else Color(0xFF334155)
+            color = if (selected) Color.White else EditorColors.secondary(Color(0xFF334155))
         )
     }
 }
@@ -2343,7 +2421,7 @@ private fun SpSelectiveOverlay(
             Icon(
                 if (showPoints) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                 contentDescription = if (showPoints) "Hide control points" else "Show control points",
-                tint = Color(0xFF0F172A)
+                tint = EditorColors.primary(Color(0xFF0F172A))
             )
         }
         if (point != null) {
@@ -2361,14 +2439,14 @@ private fun SpSelectiveOverlay(
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.clip(RoundedCornerShape(10.dp))
-                                    .background(if (sel) Color(0xFFEFF6FF) else Color.Transparent)
+                                    .background(if (sel) EditorColors.selected(Color(0xFFEFF6FF)) else Color.Transparent)
                                     .clickable { onParam(sp) }
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Icon(sp.icon, null, modifier = Modifier.size(18.dp),
-                                    tint = if (sel) Color(0xFF2563EB) else if (edited) Color(0xFF16A34A) else Color(0xFF64748B))
+                                    tint = if (sel) Color(0xFF2563EB) else if (edited) Color(0xFF16A34A) else EditorColors.secondary(Color(0xFF64748B)))
                                 Text(sp.label, fontSize = 9.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (sel) Color(0xFF2563EB) else Color(0xFF64748B))
+                                    color = if (sel) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B)))
                             }
                         }
                         IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
@@ -2376,7 +2454,7 @@ private fun SpSelectiveOverlay(
                         }
                     }
                     val v = point.valueOf(param)
-                    Text("${param.label}: ${if (v > 0f) "+" else ""}${v.toInt()}", fontSize = 11.sp, color = Color(0xFF334155))
+                    Text("${param.label}: ${if (v > 0f) "+" else ""}${v.toInt()}", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
                     FluidSlider(
                         value = v, onValueChange = onValue, valueRange = -50f..50f,
                         modifier = Modifier.fillMaxWidth().height(32.dp)
@@ -2395,8 +2473,8 @@ private fun SpResetButton(enabled: Boolean, onClick: () -> Unit) {
         enabled = enabled,
         shape = RoundedCornerShape(20.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF2563EB), disabledContentColor = Color(0xFFCBD5E1)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) Color(0xFF2563EB) else Color(0xFFE2E8F0)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF2563EB), disabledContentColor = EditorColors.border(Color(0xFFCBD5E1))),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) Color(0xFF2563EB) else EditorColors.canvas(Color(0xFFE2E8F0))),
         modifier = Modifier.height(30.dp)
     ) {
         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -2411,8 +2489,8 @@ private fun SpOptionCard(label: String, selected: Boolean, swatch: Color? = null
     val shape = RoundedCornerShape(12.dp)
     Column(
         Modifier.width(84.dp).height(62.dp).clip(shape)
-            .background(if (selected) Color(0xFFEFF6FF) else Color.White)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Color(0xFF2563EB) else Color(0xFFCBD5E1), shape)
+            .background(if (selected) EditorColors.selected(Color(0xFFEFF6FF)) else EditorColors.toolbar(Color.White))
+            .border(if (selected) 2.dp else 1.dp, if (selected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), shape)
             .clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -2425,7 +2503,7 @@ private fun SpOptionCard(label: String, selected: Boolean, swatch: Color? = null
         Text(
             label, fontSize = 11.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Color(0xFF2563EB) else Color(0xFF334155)
+            color = if (selected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF334155))
         )
     }
 }
@@ -2441,19 +2519,19 @@ private fun SpSelectiveControls(point: SelectivePoint, param: SelParam, onParam:
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp))
-                        .background(if (sel) Color(0xFFEFF6FF) else Color.Transparent)
+                        .background(if (sel) EditorColors.selected(Color(0xFFEFF6FF)) else Color.Transparent)
                         .clickable { onParam(sp) }
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Icon(sp.icon, null, modifier = Modifier.size(18.dp),
-                        tint = if (sel) Color(0xFF2563EB) else if (edited) Color(0xFF16A34A) else Color(0xFF64748B))
+                        tint = if (sel) Color(0xFF2563EB) else if (edited) Color(0xFF16A34A) else EditorColors.secondary(Color(0xFF64748B)))
                     Text(sp.label, fontSize = 10.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                        color = if (sel) Color(0xFF2563EB) else Color(0xFF64748B))
+                        color = if (sel) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B)))
                 }
             }
         }
         val v = point.valueOf(param)
-        Text("${param.label}: ${if (v > 0f) "+" else ""}${v.toInt()}", fontSize = 11.sp, color = Color(0xFF334155))
+        Text("${param.label}: ${if (v > 0f) "+" else ""}${v.toInt()}", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
         FluidSlider(value = v, onValueChange = onValue, valueRange = -50f..50f, modifier = Modifier.fillMaxWidth().height(32.dp))
     }
 }

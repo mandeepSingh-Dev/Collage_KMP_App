@@ -86,6 +86,7 @@ import com.oem.collagekmpapp.model.*
 import com.oem.collagekmpapp.rememberFreestyleExporter
 import com.oem.collagekmpapp.rememberGalleryPicker
 import com.oem.collagekmpapp.ui.DiscardChangesDialog
+import com.oem.collagekmpapp.ui.EditorColors
 import com.oem.collagekmpapp.ui.LocalIsTopScreen
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -320,14 +321,14 @@ private fun FsChip(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Color(0xFF0F172A) else Color(0xFFF1F5F9))
+            .background(if (selected) EditorColors.chipSelected(Color(0xFF0F172A)) else EditorColors.chip(Color(0xFFF1F5F9)))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(
             text, fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Color.White else Color(0xFF334155)
+            color = if (selected) Color.White else EditorColors.secondary(Color(0xFF334155))
         )
     }
 }
@@ -339,7 +340,7 @@ private fun FsColorRow(selected: Color?, onPick: (Color) -> Unit) {
             val isSel = selected == col
             Box(
                 Modifier.size(28.dp).clip(CircleShape).background(col)
-                    .border(if (isSel) 2.5.dp else 1.dp, if (isSel) Color(0xFF2563EB) else Color(0xFFCBD5E1), CircleShape)
+                    .border(if (isSel) 2.5.dp else 1.dp, if (isSel) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), CircleShape)
                     .clickable { onPick(col) }
             )
         }
@@ -348,12 +349,12 @@ private fun FsColorRow(selected: Color?, onPick: (Color) -> Unit) {
 
 @Composable
 private fun FsLabel(text: String) =
-    Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+    Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EditorColors.secondary(Color(0xFF64748B)))
 
 @Composable
 private fun FsSliderRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Text(label, fontSize = 11.sp, color = Color(0xFF334155))
+        Text(label, fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF334155)))
         FluidSlider(value = value, onValueChange = onChange, valueRange = range, modifier = Modifier.fillMaxWidth().height(36.dp))
     }
 }
@@ -466,14 +467,14 @@ private fun FsItemView(
 private fun FsLayerButton(
     icon: ImageVector,
     desc: String,
-    tint: Color = Color(0xFF475569),
+    tint: Color = EditorColors.secondary(Color(0xFF475569)),
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Box(
         Modifier.size(32.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
-    ) { Icon(icon, desc, tint = if (enabled) tint else Color(0xFFCBD5E1), modifier = Modifier.size(19.dp)) }
+    ) { Icon(icon, desc, tint = if (enabled) tint else EditorColors.border(Color(0xFFCBD5E1)), modifier = Modifier.size(19.dp)) }
 }
 
 /**
@@ -527,7 +528,7 @@ private fun FsLayerStack(
                         }
                         .background(
                             when {
-                                isSelected(item.id) -> Color(0xFFEFF6FF)
+                                isSelected(item.id) -> EditorColors.selected(Color(0xFFEFF6FF))
                                 dragging -> Color.White
                                 else -> Color.Transparent
                             },
@@ -538,7 +539,7 @@ private fun FsLayerStack(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        Icons.Default.DragHandle, "Drag to reorder", tint = Color(0xFF94A3B8),
+                        Icons.Default.DragHandle, "Drag to reorder", tint = EditorColors.secondary(Color(0xFF94A3B8)),
                         modifier = Modifier
                             .size(34.dp)
                             .pointerInput(item.id) {
@@ -564,7 +565,7 @@ private fun FsLayerStack(
                             }
                             .padding(5.dp)
                     )
-                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFF1F5F9)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)).background(EditorColors.chip(Color(0xFFF1F5F9))), contentAlignment = Alignment.Center) {
                         when (item.kind) {
                             FreestyleItemKind.PHOTO -> AsyncImage(item.content, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                             FreestyleItemKind.EMOJI -> Text(item.content, fontSize = 20.sp)
@@ -591,7 +592,7 @@ private fun FsLayerStack(
                     FsLayerButton(
                         if (locked) Icons.Default.Lock else Icons.Default.LockOpen,
                         if (locked) "Unlock" else "Lock",
-                        tint = if (locked) Color(0xFFB45309) else Color(0xFF475569)
+                        tint = if (locked) Color(0xFFB45309) else EditorColors.secondary(Color(0xFF475569))
                     ) { onToggleLock(item.id) }
                     FsLayerButton(Icons.Default.Delete, "Delete", tint = Color(0xFFEF4444), enabled = !locked) { onDelete(item.id) }
                 }
@@ -624,6 +625,8 @@ fun FreestyleEditorScreen(
     onBack: () -> Unit
 ) {
     LogScreenFile("FsTool.kt")
+    // keeps NeuColors' "System" theme in sync with the OS -> editor chrome follows Light / Dark
+    SyncNeuSystemTheme()
     val exporter = rememberFreestyleExporter()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -851,14 +854,14 @@ fun FreestyleEditorScreen(
         },
         bottomBar = {
             // navigationBarsPadding: keeps the tool row above the gesture / 3-button bar (edge-to-edge)
-            Column(Modifier.background(Color.White).navigationBarsPadding()) {
+            Column(Modifier.background(EditorColors.toolbar(Color.White)).navigationBarsPadding()) {
                 Column(
-                    Modifier.fillMaxWidth().height(264.dp).background(Color(0xFFF8FAFC))
+                    Modifier.fillMaxWidth().height(264.dp).background(EditorColors.panel(Color(0xFFF8FAFC)))
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     // universal per-tool Reset
                     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(tool.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
+                        Text(tool.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF1E293B)))
                         FsResetButton(enabled = toolIsDirty, onClick = resetTool)
                     }
                     Column(
@@ -874,15 +877,15 @@ fun FreestyleEditorScreen(
                                         val sel = aspect.displayName == r.displayName
                                         Box(
                                             Modifier.width(76.dp).height(56.dp).clip(RoundedCornerShape(10.dp))
-                                                .background(if (sel) Color(0xFFEFF6FF) else Color.White)
-                                                .border(if (sel) 2.dp else 1.dp, if (sel) Color(0xFF2563EB) else Color(0xFFCBD5E1), RoundedCornerShape(10.dp))
+                                                .background(if (sel) EditorColors.selected(Color(0xFFEFF6FF)) else EditorColors.toolbar(Color.White))
+                                                .border(if (sel) 2.dp else 1.dp, if (sel) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), RoundedCornerShape(10.dp))
                                                 .clickable { aspect = r },
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                 Text(r.displayName, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                                                    color = if (sel) Color(0xFF1D4ED8) else Color(0xFF1E293B))
-                                                if (r.badge.isNotEmpty()) Text(r.badge, fontSize = 9.sp, color = Color(0xFF64748B))
+                                                    color = if (sel) Color(0xFF1D4ED8) else EditorColors.primary(Color(0xFF1E293B)))
+                                                if (r.badge.isNotEmpty()) Text(r.badge, fontSize = 9.sp, color = EditorColors.secondary(Color(0xFF64748B)))
                                             }
                                         }
                                     }
@@ -900,7 +903,7 @@ fun FreestyleEditorScreen(
                                         Box(
                                             Modifier.size(32.dp).clip(CircleShape)
                                                 .background(Brush.linearGradient(g.map { Color(it.toInt()) }))
-                                                .border(if (bgGradient == g) 2.5.dp else 1.dp, if (bgGradient == g) Color(0xFF2563EB) else Color(0xFFCBD5E1), CircleShape)
+                                                .border(if (bgGradient == g) 2.5.dp else 1.dp, if (bgGradient == g) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), CircleShape)
                                                 .clickable { bgGradient = g; bgPhoto = null }
                                         )
                                     }
@@ -917,7 +920,7 @@ fun FreestyleEditorScreen(
                                         val sel = bgPhoto == uri
                                         Box(
                                             Modifier.size(48.dp).clip(RoundedCornerShape(8.dp))
-                                                .border(if (sel) 2.5.dp else 1.dp, if (sel) Color(0xFF2563EB) else Color(0xFFCBD5E1), RoundedCornerShape(8.dp))
+                                                .border(if (sel) 2.5.dp else 1.dp, if (sel) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)), RoundedCornerShape(8.dp))
                                                 .clickable { bgPhoto = if (sel) null else uri; bgGradient = emptyList() }
                                         ) { AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                                     }
@@ -937,7 +940,7 @@ fun FreestyleEditorScreen(
                                     }
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text("Soft drop shadow", fontSize = 12.sp, color = Color(0xFF334155))
+                                        Text("Soft drop shadow", fontSize = 12.sp, color = EditorColors.secondary(Color(0xFF334155)))
                                         Switch(checked = sel.shadow, onCheckedChange = { c -> updateItem(sel.id) { it.copy(shadow = c) } })
                                     }
                                     TextButton(onClick = {
@@ -947,7 +950,7 @@ fun FreestyleEditorScreen(
                                     }) { Text("Apply this frame to all photos") }
                                 } else {
                                     Text("Tap a photo on the canvas to style its frame.\nDrag to move, pinch to resize, twist to rotate.",
-                                        fontSize = 12.sp, color = Color(0xFF64748B))
+                                        fontSize = 12.sp, color = EditorColors.secondary(Color(0xFF64748B)))
                                 }
                                 OutlinedButton(onClick = { addPhotosPicker.launch() }) { Text("+ Add photos") }
                             }
@@ -955,7 +958,7 @@ fun FreestyleEditorScreen(
                             FsTool.TEXT -> {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Text("+ Add Text", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B),
+                                    Text("+ Add Text", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF1E293B)),
                                         modifier = Modifier.clickable { editingTextId = null; textDialogOpen = true })
                                     val st = selected?.takeIf { it.kind == FreestyleItemKind.TEXT }
                                     if (st != null) Text("Edit text", fontSize = 12.sp, color = Color(0xFF2563EB),
@@ -976,7 +979,7 @@ fun FreestyleEditorScreen(
                                     }
                                 } else {
                                     Text("Add text, then tap it on the canvas to change font, color, size, pill and shadow.",
-                                        fontSize = 12.sp, color = Color(0xFF64748B))
+                                        fontSize = 12.sp, color = EditorColors.secondary(Color(0xFF64748B)))
                                 }
                             }
                             // ------------------------------------------------ STICKERS
@@ -994,7 +997,7 @@ fun FreestyleEditorScreen(
                                     gridItems(FsStickers[stickerCategory].orEmpty()) { e ->
                                         Box(
                                             Modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp))
-                                                .background(Color.White).border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(10.dp))
+                                                .background(EditorColors.toolbar(Color.White)).border(1.dp, EditorColors.border(Color(0xFFCBD5E1)), RoundedCornerShape(10.dp))
                                                 .clickable {
                                                     val n = newFreestyleEmoji(e)
                                                     freeItems = freeItems + n
@@ -1034,7 +1037,7 @@ fun FreestyleEditorScreen(
                                         ) {
                                             Text(
                                                 "$adjustItem: ${if (currentValue > 0 && adjustDef.isBipolar) "+" else ""}${currentValue.toInt()}%",
-                                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A)
+                                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EditorColors.primary(Color(0xFF0F172A))
                                             )
                                             Text(
                                                 "Reset all",
@@ -1068,7 +1071,7 @@ fun FreestyleEditorScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .clip(CircleShape)
-                                                    .background(if (active) Color(0xFF0F172A) else Color(0xFFF1F5F9))
+                                                    .background(if (active) EditorColors.chipSelected(Color(0xFF0F172A)) else EditorColors.chip(Color(0xFFF1F5F9)))
                                                     .clickable {
                                                         adjustGroup = group
                                                         AdjustTools.inGroup(group).firstOrNull()?.let { adjustItem = it.name }
@@ -1079,7 +1082,7 @@ fun FreestyleEditorScreen(
                                                     text = group,
                                                     fontSize = 12.sp,
                                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (active) Color.White else Color(0xFF475569)
+                                                    color = if (active) Color.White else EditorColors.secondary(Color(0xFF475569))
                                                 )
                                             }
                                         }
@@ -1103,14 +1106,14 @@ fun FreestyleEditorScreen(
                                                     .clip(RoundedCornerShape(12.dp))
                                                     .background(
                                                         if (isSelected) {
-                                                            Brush.verticalGradient(listOf(Color(0xFFEFF6FF), Color(0xFFDBEAFE)))
+                                                            Brush.verticalGradient(listOf(EditorColors.selected(Color(0xFFEFF6FF)), EditorColors.selected(Color(0xFFDBEAFE))))
                                                         } else {
-                                                            Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF8FAFC)))
+                                                            Brush.verticalGradient(listOf(EditorColors.toolbar(Color(0xFFFFFFFF)), EditorColors.panel(Color(0xFFF8FAFC))))
                                                         }
                                                     )
                                                     .border(
                                                         width = if (isSelected) 2.dp else 1.dp,
-                                                        color = if (isSelected) Color(0xFF2563EB) else Color(0xFFCBD5E1),
+                                                        color = if (isSelected) Color(0xFF2563EB) else EditorColors.border(Color(0xFFCBD5E1)),
                                                         shape = RoundedCornerShape(12.dp)
                                                     )
                                                     .clickable { adjustItem = option.name },
@@ -1124,7 +1127,7 @@ fun FreestyleEditorScreen(
                                                         imageVector = option.icon,
                                                         contentDescription = option.name,
                                                         tint = adjustIconTints[option.name]
-                                                            ?: if (isSelected) Color(0xFF2563EB) else Color(0xFF475569),
+                                                            ?: if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF475569)),
                                                         modifier = Modifier.size(24.dp)
                                                     )
                                                     Spacer(modifier = Modifier.height(4.dp))
@@ -1132,7 +1135,7 @@ fun FreestyleEditorScreen(
                                                         text = option.name,
                                                         fontSize = 11.sp,
                                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                        color = if (isSelected) Color(0xFF2563EB) else Color(0xFF334155),
+                                                        color = if (isSelected) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF334155)),
                                                         maxLines = 1
                                                     )
                                                 }
@@ -1179,14 +1182,14 @@ fun FreestyleEditorScreen(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                                .background(if (sel) Color(0xFFEFF6FF) else Color.Transparent)
+                                .background(if (sel) EditorColors.selected(Color(0xFFEFF6FF)) else Color.Transparent)
                                 .clickable { if (t == FsTool.LAYERS) showLayers = true else tool = t }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Icon(t.icon, null, tint = if (sel) Color(0xFF2563EB) else Color(0xFF64748B), modifier = Modifier.size(18.dp))
+                            Icon(t.icon, null, tint = if (sel) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B)), modifier = Modifier.size(18.dp))
                             Spacer(Modifier.height(2.dp))
                             Text(t.label, fontSize = 10.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                color = if (sel) Color(0xFF2563EB) else Color(0xFF64748B))
+                                color = if (sel) Color(0xFF2563EB) else EditorColors.secondary(Color(0xFF64748B)))
                         }
                     }
                 }
@@ -1194,7 +1197,7 @@ fun FreestyleEditorScreen(
         }
     ) { inner ->
         BoxWithConstraints(
-            Modifier.fillMaxSize().background(Color(0xFFE2E8F0)).padding(inner).padding(12.dp),
+            Modifier.fillMaxSize().background(EditorColors.canvas(Color(0xFFE2E8F0))).padding(inner).padding(12.dp),
             contentAlignment = Alignment.Center
         ) {
             val r = aspect.widthRatio / aspect.heightRatio
@@ -1406,9 +1409,9 @@ fun FreestyleEditorScreen(
         ModalBottomSheet(onDismissRequest = { showLayers = false }) {
             Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
                 Text("Layers (top = front)", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("Drag ≡ to reorder · locked layers can't be moved or deleted", fontSize = 11.sp, color = Color(0xFF64748B))
+                Text("Drag ≡ to reorder · locked layers can't be moved or deleted", fontSize = 11.sp, color = EditorColors.secondary(Color(0xFF64748B)))
                 Spacer(Modifier.height(8.dp))
-                if (freeItems.isEmpty()) Text("Nothing on the canvas yet.", color = Color(0xFF64748B))
+                if (freeItems.isEmpty()) Text("Nothing on the canvas yet.", color = EditorColors.secondary(Color(0xFF64748B)))
                 FsLayerStack(
                     items = freeItems,
                     isSelected = { id -> id == selectedId },
@@ -1471,36 +1474,53 @@ fun FreestyleEditorScreen(
             )
         ) {
             val exportProject = buildProject()
-            UnifiedExportScreen(
-                previewAspect = exportProject.aspectRatioWidth / exportProject.aspectRatioHeight,
-                shareFallbackUri = exportProject.items.firstOrNull { it.kind == FreestyleItemKind.PHOTO }?.content ?: "",
-                onBack = { showExport = false },
-                onExport = { longSide, format, onResult ->
-                    selectedId = null
-                    exporter.export(buildProject(), longSide, format) { result -> onResult(result) }
-                }
-            ) {
-                // before saving: lightweight layout preview (photo positions); after saving: the real exported file
-                androidx.compose.foundation.layout.BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(androidx.compose.ui.graphics.Color(exportProject.backgroundColorLong.toInt()))
+            // export screen is still hard-coded light -> keep its Material parts light
+            LightThemeIsland {
+                UnifiedExportScreen(
+                    previewAspect = exportProject.aspectRatioWidth / exportProject.aspectRatioHeight,
+                    shareFallbackUri = exportProject.items.firstOrNull { it.kind == FreestyleItemKind.PHOTO }?.content ?: "",
+                    onBack = { showExport = false },
+                    onExport = { longSide, format, onResult ->
+                        selectedId = null
+                        exporter.export(buildProject(), longSide, format) { result -> onResult(result) }
+                    }
                 ) {
-                    val cw = maxWidth
-                    val ch = maxHeight
-                    exportProject.items.filter { it.kind == FreestyleItemKind.PHOTO }.forEach { it ->
-                        val iw = cw * it.widthUnits
-                        val ih = cw * it.heightUnits
-                        coil3.compose.AsyncImage(
-                            model = it.content,
-                            contentDescription = null,
-                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                            modifier = Modifier
-                                .align(androidx.compose.ui.Alignment.TopStart)
-                                .offset(x = cw * it.x - iw / 2, y = ch * it.y - ih / 2)
-                                .size(iw, ih)
-                                .graphicsLayer(rotationZ = it.rotation, scaleX = it.scale, scaleY = it.scale)
-                        )
+                    // before saving: the COMPLETE composition, drawn with the same layers as the editor canvas
+                    // (backdrop colour / gradient / blurred photo, texture, every item in z-order with its frame,
+                    // shadow, filter + adjust, stickers, text, doodles) re-laid out at the preview size.
+                    // After saving: the real exported file. Preview only - buildProject() / the exporter are untouched.
+                    androidx.compose.foundation.layout.BoxWithConstraints(
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp))
+                    ) {
+                        val pw = constraints.maxWidth.toFloat()
+                        val ph = constraints.maxHeight.toFloat()
+                        when {
+                            bgPhoto != null -> AsyncImage(
+                                model = rememberPhotoRequest(bgPhoto, 1024), contentDescription = null, contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                                    .blur(with(density) { (bgBlur / 100f * 0.05f * pw).toDp() }, BlurredEdgeTreatment.Rectangle)
+                            )
+                            bgGradient.size >= 2 -> Box(Modifier.fillMaxSize().background(Brush.linearGradient(bgGradient.map { Color(it.toInt()) })))
+                            else -> Box(Modifier.fillMaxSize().background(bgColor))
+                        }
+                        Canvas(Modifier.fillMaxSize()) { fsDrawTexture(bgTexture) }
+                        if (pw > 0f && ph > 0f) {
+                            freeItems.forEach { item ->
+                                key(item.id) {
+                                    FsItemView(
+                                        item = item, canvasW = pw, canvasH = ph,
+                                        selected = false,
+                                        matrix = photoMatrix, effects = photoEffects,
+                                        onAspect = { _, _ -> }   // preview never changes the measured aspects
+                                    )
+                                }
+                            }
+                            Canvas(Modifier.fillMaxSize()) {
+                                strokes.forEach { s ->
+                                    if (!s.isEraser) fsDrawStroke(s.points.map { Offset(it.x, it.y) }, Color(s.colorLong.toInt()), s.strokeWidthRatio)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1558,8 +1578,8 @@ private fun FsResetButton(enabled: Boolean, onClick: () -> Unit) {
         enabled = enabled,
         shape = RoundedCornerShape(20.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF2563EB), disabledContentColor = Color(0xFFCBD5E1)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) Color(0xFF2563EB) else Color(0xFFE2E8F0)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF2563EB), disabledContentColor = EditorColors.border(Color(0xFFCBD5E1))),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) Color(0xFF2563EB) else EditorColors.canvas(Color(0xFFE2E8F0))),
         modifier = Modifier.height(30.dp)
     ) {
         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))

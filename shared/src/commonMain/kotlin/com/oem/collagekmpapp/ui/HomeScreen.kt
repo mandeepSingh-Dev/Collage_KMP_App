@@ -135,6 +135,14 @@ fun HomeScreen(
     com.oem.collagekmpapp.LogScreenFile("HomeScreen.kt")
     val scrollState = rememberScrollState()
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    // Validation errors dismiss themselves after 2.5 s (the "Dismiss" button still closes them sooner).
+    // Keyed on the message: a new error restarts the timer, Dismiss (-> null) cancels it.
+    LaunchedEffect(errorMessage) {
+        if (errorMessage != null) {
+            delay(2500L)
+            errorMessage = null
+        }
+    }
 
     // Theme: keeps "System" mode in sync with the OS, and recomposes when AppSettings.theme changes
     SyncNeuSystemTheme()

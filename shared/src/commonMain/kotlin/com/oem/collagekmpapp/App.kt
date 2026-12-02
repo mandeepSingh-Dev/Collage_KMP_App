@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.oem.collagekmpapp.model.Screen
@@ -29,6 +30,7 @@ import com.oem.collagekmpapp.ui.SettingsScreen
 import com.oem.collagekmpapp.ui.SinglePhotoEditorScreen
 import com.oem.collagekmpapp.ui.HomeContainer
 import com.oem.collagekmpapp.ui.LocalIsTopScreen
+import com.oem.collagekmpapp.ui.AppTab
 import com.oem.collagekmpapp.model.SharedImagesPayload
 import com.oem.collagekmpapp.ui.ShareTargetSheet
 
@@ -36,7 +38,7 @@ import com.oem.collagekmpapp.ui.ShareTargetSheet
 private data class NavEntry(val screen: Screen, val depth: Int)
 
 /**
- * Keeps screens whose colours are still hard-coded light (editors, Creations, Save Path, Feedback, Onboarding)
+ * Keeps screens whose colours are still hard-coded light (Save Path, Feedback, Onboarding, export screens)
  * on the light Material scheme, so their Material parts (top bars, text fields, buttons) don't turn dark
  * on top of light panels. Remove the wrapper from a screen once it is themed with NeuColors.
  */
@@ -109,6 +111,12 @@ fun App(
         val backStack = remember { mutableStateListOf<Screen>(Screen.Splash) }
         val currentScreen = backStack.lastOrNull() ?: Screen.HomeContainer
 
+        // HomeContainer leaves composition while another screen (SavePath, Feedback, editors...) is on top.
+        // Its tab back stack lives here so popping back lands on the SAME tab (e.g. Settings, not Home) ...
+        val homeTabBackStack = remember { mutableStateListOf(AppTab.Home) }
+        // ... and its rememberSaveable state (e.g. Settings' scroll position) is kept and restored on pop.
+        val homeSaveableStateHolder = rememberSaveableStateHolder()
+
         BackHandler(enabled = backStack.size > 1) {
             backStack.removeLastOrNull()
         }
@@ -156,14 +164,17 @@ fun App(
                             }
                         }
                         is Screen.HomeContainer -> {
-                            HomeContainer(
-                                selectedSavePath = selectedSavePath,
-                                onNavigate = { targetScreen ->
-                                    backStack.add(targetScreen)
-                                },
-                                shortcutAction = shortcutAction,
-                                onShortcutActionConsumed = onShortcutActionConsumed
-                            )
+                            homeSaveableStateHolder.SaveableStateProvider("HomeContainer") {
+                                HomeContainer(
+                                    selectedSavePath = selectedSavePath,
+                                    onNavigate = { targetScreen ->
+                                        backStack.add(targetScreen)
+                                    },
+                                    shortcutAction = shortcutAction,
+                                    onShortcutActionConsumed = onShortcutActionConsumed,
+                                    tabBackStack = homeTabBackStack
+                                )
+                            }
                         }
                         is Screen.Home -> {
                             HomeScreen(
@@ -201,57 +212,51 @@ fun App(
                             }
                         }
                         is Screen.Creations -> {
-                            LightThemeIsland {
-                                CreationsScreen(
-                                    savePath = selectedSavePath,
-                                    onNavigate = { targetScreen -> backStack.add(targetScreen) }
-                                )
-                            }
+                            // themed (NeuColors) -> follows the app theme, no LightThemeIsland
+                            CreationsScreen(
+                                savePath = selectedSavePath,
+                                onNavigate = { targetScreen -> backStack.add(targetScreen) }
+                            )
                         }
                         is Screen.LayoutSelection -> {
                             val count = screen.selectedPhotos.size.coerceAtLeast(1)
                             val defaultLayoutId = com.oem.collagekmpapp.data.LayoutRepository().getLayouts(count).firstOrNull()?.id ?: "layout_2_vertical"
-                            LightThemeIsland {
-                                CollageEditorScreen(
-                                    layoutId = defaultLayoutId,
-                                    selectedPhotos = screen.selectedPhotos,
-                                    onBack = { popIfTop(screen) }
-                                )
-                            }
+                            // themed (EditorColors / NeuColors) -> follows the app theme, no LightThemeIsland
+                            CollageEditorScreen(
+                                layoutId = defaultLayoutId,
+                                selectedPhotos = screen.selectedPhotos,
+                                onBack = { popIfTop(screen) }
+                            )
                         }
                         is Screen.Editor -> {
-                            LightThemeIsland {
-                                CollageEditorScreen(
-                                    layoutId = screen.layoutId,
-                                    selectedPhotos = screen.selectedPhotos,
-                                    templateId = screen.templateId,
-                                    onBack = { popIfTop(screen) }
-                                )
-                            }
+                            // themed (EditorColors / NeuColors) -> follows the app theme, no LightThemeIsland
+                            CollageEditorScreen(
+                                layoutId = screen.layoutId,
+                                selectedPhotos = screen.selectedPhotos,
+                                templateId = screen.templateId,
+                                onBack = { popIfTop(screen) }
+                            )
                         }
                         is Screen.FreestyleEditor -> {
-                            LightThemeIsland {
-                                FreestyleEditorScreen(
-                                    selectedPhotos = screen.selectedPhotos,
-                                    onBack = { popIfTop(screen) }
-                                )
-                            }
+                            // themed (EditorColors / NeuColors) -> follows the app theme, no LightThemeIsland
+                            FreestyleEditorScreen(
+                                selectedPhotos = screen.selectedPhotos,
+                                onBack = { popIfTop(screen) }
+                            )
                         }
                         is Screen.EditPhoto -> {
-                            LightThemeIsland {
-                                SinglePhotoEditorScreen(
-                                    photoUri = screen.photoUri,
-                                    onBack = { popIfTop(screen) }
-                                )
-                            }
+                            // themed (EditorColors / NeuColors) -> follows the app theme, no LightThemeIsland
+                            SinglePhotoEditorScreen(
+                                photoUri = screen.photoUri,
+                                onBack = { popIfTop(screen) }
+                            )
                         }
                         is Screen.RemoveBackground -> {
-                            LightThemeIsland {
-                                RemoveBackgroundScreen(
-                                    photoUri = screen.photoUri,
-                                    onBack = { popIfTop(screen) }
-                                )
-                            }
+                            // themed (EditorColors / NeuColors) -> follows the app theme, no LightThemeIsland
+                            RemoveBackgroundScreen(
+                                photoUri = screen.photoUri,
+                                onBack = { popIfTop(screen) }
+                            )
                         }
                     }
                 }
