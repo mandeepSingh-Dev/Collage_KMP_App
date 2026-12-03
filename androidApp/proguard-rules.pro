@@ -1,39 +1,94 @@
-# Project specific ProGuard & R8 rules
+# ===================================================================
+# ProGuard / R8 Rules for CollageKMPApp (Release & Minified Builds)
+# ===================================================================
 
-# ===================================================================
-# 1. Firebase & FCM (Cloud Messaging, Remote Config, Analytics, Firestore)
-# ===================================================================
--keep class com.google.firebase.** { *; }
--dontwarn com.google.firebase.**
+# -------------------------------------------------------------------
+# 1. Complete Protection for App Code (No app code removed/obfuscated)
+# -------------------------------------------------------------------
+-keep class com.oem.collagekmpapp.** { *; }
+-keepclassmembers class com.oem.collagekmpapp.** { *; }
 
-# Keep FCM Service, Device Tracker, & Remote Config Manager
--keep class com.oem.collagekmpapp.firebase.CollageMessagingService { *; }
--keep class com.oem.collagekmpapp.firebase.DeviceTracker { *; }
--keep class com.oem.collagekmpapp.firebase.RemoteConfigManager { *; }
+# -------------------------------------------------------------------
+# 2. Kotlin Runtime, Coroutines & Reflection Attributes
+# -------------------------------------------------------------------
+-keepattributes Exceptions, InnerClasses, Signature, Deprecated, SourceFile, LineNumberTable, *Annotation*, EnclosingMethod
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keepclassmembers class * {
+    ** companion;
+}
+-dontwarn kotlin.**
+-dontwarn kotlinx.coroutines.**
 
-# ===================================================================
-# 2. Kotlin Multiplatform & Compose Runtime Metadata
-# ===================================================================
--keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+# -------------------------------------------------------------------
+# 3. Jetpack Compose & Compose Multiplatform
+# -------------------------------------------------------------------
 -keepclassmembers class * {
     @androidx.compose.runtime.Composable *;
 }
+-dontwarn androidx.compose.**
 
-# ===================================================================
-# 3. App Data Models & Serialized Objects
-# ===================================================================
--keep class com.oem.collagekmpapp.model.** { *; }
--keep class com.oem.collagekmpapp.data.** { *; }
--keep class com.oem.collagekmpapp.firebase.UpdateInfo { *; }
+# -------------------------------------------------------------------
+# 4. Google Mobile Ads (AdMob) & User Messaging Platform (UMP) SDKs
+# -------------------------------------------------------------------
+-keep class com.google.android.gms.ads.** { *; }
+-keep class com.google.ads.** { *; }
+-keep class com.google.android.ump.** { *; }
+-dontwarn com.google.android.gms.ads.**
+-dontwarn com.google.ads.**
+-dontwarn com.google.android.ump.**
 
-# ===================================================================
-# 4. Image Loading (Coil 3)
-# ===================================================================
+# Keep JavaScript Interfaces for WebViews used by Ads
+-keepattributes JavascriptInterface
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+# -------------------------------------------------------------------
+# 5. Firebase SDKs (Crashlytics, Messaging, Remote Config, Analytics, Firestore)
+# -------------------------------------------------------------------
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
+
+# -------------------------------------------------------------------
+# 6. Google Play Services Core & Base Libraries
+# -------------------------------------------------------------------
+-keep class com.google.android.gms.** { *; }
+-dontwarn com.google.android.gms.**
+
+# -------------------------------------------------------------------
+# 7. Image Loading (Coil 3)
+# -------------------------------------------------------------------
 -keep class coil3.** { *; }
 -dontwarn coil3.**
 
-# ===================================================================
-# 5. Stack Trace Line Numbers & Debugging Attributes
-# ===================================================================
+# -------------------------------------------------------------------
+# 8. Lottie & Compottie Animations
+# -------------------------------------------------------------------
+-keep class io.github.alexzhirkevich.compottie.** { *; }
+-dontwarn io.github.alexzhirkevich.compottie.**
+
+# -------------------------------------------------------------------
+# 9. Preservation of Stack Trace Line Numbers for Crashlytics
+# -------------------------------------------------------------------
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# -------------------------------------------------------------------
+# 10. AndroidX WorkManager, Room & Startup
+# -------------------------------------------------------------------
+-keep class androidx.work.** { *; }
+-keep class androidx.work.impl.** { *; }
+-keep class androidx.room.** { *; }
+-keep class androidx.startup.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class * extends androidx.work.impl.WorkDatabase { *; }
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    public <init>(...);
+}
+-dontwarn androidx.work.**
+-dontwarn androidx.room.**
+-dontwarn androidx.startup.**
+
