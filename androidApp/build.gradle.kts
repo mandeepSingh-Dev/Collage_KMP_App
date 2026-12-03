@@ -29,6 +29,14 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
+
+
+    // Google Mobile Ads SDK
+    implementation(libs.play.services.ads)
+
+    // Google User Messaging Platform (UMP) SDK for GDPR / CCPA Privacy Consent
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+
 }
 
 android {
@@ -57,8 +65,8 @@ android {
     }
     buildTypes {
         debug {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
+            isShrinkResources = false
             configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
                 mappingFileUploadEnabled = false
             }

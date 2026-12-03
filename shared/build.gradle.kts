@@ -38,6 +38,7 @@ kotlin {
     }
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.play.services.ads)
             implementation("com.google.firebase:firebase-analytics:22.2.0")
             implementation("com.google.firebase:firebase-messaging:24.1.0")
             implementation("com.google.firebase:firebase-config:22.1.0")
