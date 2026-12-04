@@ -32,21 +32,30 @@ class AndroidAdManager(
             adsEnabled = frc.getBoolean("ads_enabled"),
             bannerHomeEnabled = frc.getBoolean("banner_home_enabled"),
             bannerCreationsEnabled = frc.getBoolean("banner_creations_enabled"),
+            bannerSettingsEnabled = frc.getBoolean("banner_settings_enabled"),
             bannerExportEnabled = frc.getBoolean("banner_export_enabled"),
             bannerEditorEnabled = frc.getBoolean("banner_editor_enabled"),
+            interstitialEnabled = frc.getBoolean("interstitial_enabled"),
             interstitialCooldownSec = frc.getLong("interstitial_cooldown_sec"),
-            interstitialExportInterval = frc.getLong("interstitial_export_interval")
+            interstitialExportInterval = frc.getLong("interstitial_export_interval"),
+            appOpenAdEnabled = frc.getBoolean("app_open_ad_enabled"),
+            rewardedAdEnabled = frc.getBoolean("rewarded_ad_enabled"),
+            collapsibleBannerEnabled = frc.getBoolean("collapsible_banner_enabled"),
+            umpConsentEnabled = frc.getBoolean("ump_consent_enabled"),
+            bannerAdUnitId = frc.getString("banner_ad_unit_id"),
+            interstitialAdUnitId = frc.getString("interstitial_ad_unit_id")
         )
     }
 
     override fun preloadInterstitial() {
         val config = getRemoteConfig()
-        if (!config.adsEnabled) return
+        if (!config.adsEnabled || !config.interstitialEnabled) return
 
+        val adUnitId = config.interstitialAdUnitId.ifBlank { testInterstitialAdUnitId }
         val adRequest = AdRequest.Builder().build()
         InterstitialAd.load(
             context,
-            testInterstitialAdUnitId,
+            adUnitId,
             adRequest,
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
@@ -64,8 +73,8 @@ class AndroidAdManager(
         exportCount++
         val config = getRemoteConfig()
 
-        // 1. Master Kill-Switch Check
-        if (!config.adsEnabled) {
+        // 1. Master Kill-Switch Check & Interstitial Specific Toggle
+        if (!config.adsEnabled || !config.interstitialEnabled) {
             onAdClosed()
             return
         }

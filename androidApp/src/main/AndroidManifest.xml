@@ -59,10 +59,10 @@
         </service>
 
 
-        <!-- Google AdMob Application ID (Use Test ID during development) -->
+        <!-- Google AdMob Application ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-1102281411504048~5112349460" />
 
 
     </application>

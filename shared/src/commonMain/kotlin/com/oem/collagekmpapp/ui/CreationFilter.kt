@@ -271,6 +271,9 @@ fun CreationsScreen(
     Scaffold(
         containerColor = NeuBg,
         snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            com.oem.collagekmpapp.ads.PlatformAdBanner(placement = com.oem.collagekmpapp.ads.AdPlacement.CREATIONS)
+        },
         topBar = {
             Column(Modifier.background(NeuBg)) {
                 if (isBatchMode) {

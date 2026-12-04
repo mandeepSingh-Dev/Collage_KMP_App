@@ -14,6 +14,9 @@ data class AdRemoteConfig(
     /** Controls banner ad visibility on My Creations screen. */
     val bannerCreationsEnabled: Boolean = true,
 
+    /** Controls banner ad visibility on Settings screen. */
+    val bannerSettingsEnabled: Boolean = true,
+
     /** Controls banner ad visibility on Export screen below 'Save to Gallery'. */
     val bannerExportEnabled: Boolean = true,
     
@@ -24,5 +27,26 @@ data class AdRemoteConfig(
     val interstitialCooldownSec: Long = 120L,
     
     /** Export frequency count required before triggering an Interstitial Ad (e.g. 2 = every 2nd export). */
-    val interstitialExportInterval: Long = 2L
+    val interstitialExportInterval: Long = 2L,
+
+    /** Specific toggle for full-screen Interstitial Ads. */
+    val interstitialEnabled: Boolean = true,
+
+    /** Controls App Open Ads on launch/resume. */
+    val appOpenAdEnabled: Boolean = false,
+
+    /** Controls Rewarded Video Ads for reward milestones. */
+    val rewardedAdEnabled: Boolean = false,
+
+    /** Controls AdMob Collapsible Banner Ads. */
+    val collapsibleBannerEnabled: Boolean = false,
+
+    /** Toggles User Messaging Platform (UMP) GDPR/CCPA privacy consent dialog. */
+    val umpConsentEnabled: Boolean = true,
+
+    /** Dynamic AdMob Banner Ad Unit ID override from Remote Config. */
+    val bannerAdUnitId: String = "",
+
+    /** Dynamic AdMob Interstitial Ad Unit ID override from Remote Config. */
+    val interstitialAdUnitId: String = ""
 )

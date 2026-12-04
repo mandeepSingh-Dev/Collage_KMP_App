@@ -34,6 +34,11 @@ class MainActivity : ComponentActivity() {
         publishDynamicShortcuts()
         com.oem.collagekmpapp.firebase.DeviceTracker.trackDeviceDetails(this)
 
+        // Initialize User Messaging Platform (UMP) GDPR/CCPA Consent & Mobile Ads SDK
+        com.oem.collagekmpapp.ads.UmpConsentManager.requestConsent(this) {
+            com.google.android.gms.ads.MobileAds.initialize(this)
+        }
+
         if (savedInstanceState == null) {
             // fresh launch (cold start from the share sheet, shortcut, or launcher)
             handleShareIntent(intent)

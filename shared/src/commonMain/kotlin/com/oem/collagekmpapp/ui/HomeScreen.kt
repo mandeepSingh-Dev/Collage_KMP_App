@@ -238,6 +238,9 @@ fun HomeScreen(
 
     Scaffold(
         containerColor = NeuColors.Background,   // light value is the original #F4F6F9
+        bottomBar = {
+            com.oem.collagekmpapp.ads.PlatformAdBanner(placement = com.oem.collagekmpapp.ads.AdPlacement.HOME)
+        },
         snackbarHost = {
             // errorMessage is read only inside this lambda -> only the snackbar host recomposes.
             // Keep the last message so the exit animation still shows text.

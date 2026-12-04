@@ -105,6 +105,9 @@ fun SettingsScreen(
                 NeuTopBar(title = com.oem.collagekmpapp.AppStrings.get("settings_title"), onBack = { onNavigate(Screen.Home) })
             }
         },
+        bottomBar = {
+            com.oem.collagekmpapp.ads.PlatformAdBanner(placement = com.oem.collagekmpapp.ads.AdPlacement.SETTINGS)
+        },
         containerColor = NeuColors.Surface,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->

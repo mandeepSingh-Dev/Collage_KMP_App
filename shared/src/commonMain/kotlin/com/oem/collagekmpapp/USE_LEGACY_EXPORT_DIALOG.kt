@@ -111,6 +111,9 @@ fun UnifiedExportScreen(
                 )
             }
         },
+        bottomBar = {
+            com.oem.collagekmpapp.ads.PlatformAdBanner(placement = com.oem.collagekmpapp.ads.AdPlacement.EXPORT)
+        },
         containerColor = NeuColors.Surface
     ) { innerPadding ->
         Column(

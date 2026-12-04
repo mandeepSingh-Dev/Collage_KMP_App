@@ -21,7 +21,22 @@ actual class RemoteConfigManager(private val context: Context) {
                     "latest_version_name" to "1.0",
                     "force_update_message" to "A new update is available. Please update Collage Studio to continue.",
                     "update_url" to "https://play.google.com/store/apps/details?id=com.oem.collagekmpapp",
-                    "optional_update_open_interval" to 5L
+                    "optional_update_open_interval" to 5L,
+                    "ads_enabled" to true,
+                    "banner_home_enabled" to true,
+                    "banner_creations_enabled" to true,
+                    "banner_settings_enabled" to true,
+                    "banner_export_enabled" to true,
+                    "banner_editor_enabled" to false,
+                    "interstitial_enabled" to true,
+                    "interstitial_cooldown_sec" to 120L,
+                    "interstitial_export_interval" to 2L,
+                    "app_open_ad_enabled" to false,
+                    "rewarded_ad_enabled" to false,
+                    "collapsible_banner_enabled" to false,
+                    "ump_consent_enabled" to true,
+                    "banner_ad_unit_id" to "",
+                    "interstitial_ad_unit_id" to ""
                 )
             )
         }
