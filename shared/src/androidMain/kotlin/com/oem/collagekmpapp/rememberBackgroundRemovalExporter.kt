@@ -174,6 +174,10 @@ private fun decodeUpright(context: Context, uri: Uri, maxSide: Int = MAX_SIDE): 
 }
 
 private fun savePng(context: Context, bitmap: Bitmap): Boolean {
+    // Fast Share: write the transparent cut-out PNG to the share cache instead of the Gallery
+    if (ShareExportMode.active) {
+        return ShareImageCache.save(context, bitmap, Bitmap.CompressFormat.PNG, 100, "png", "RemoveBG") != null
+    }
     val resolver = context.contentResolver
     val values = ContentValues().apply {
         put(MediaStore.MediaColumns.DISPLAY_NAME, "RemoveBG_${System.currentTimeMillis()}.png")

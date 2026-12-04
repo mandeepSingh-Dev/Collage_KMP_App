@@ -278,10 +278,15 @@ actual class ImageSharer(private val context: android.content.Context) {
     }
 
     actual fun shareToApp(appName: String, imageUrl: String) {
+        // content:// stays as is (MediaStore / our FileProvider); file paths become FileProvider URIs
+        val shareUri: Uri? = if (imageUrl.isNotEmpty()) ShareImageCache.toShareableUri(context, imageUrl) else null
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "image/*"
-            if (imageUrl.isNotEmpty()) {
-                putExtra(Intent.EXTRA_STREAM, Uri.parse(imageUrl))
+            type = shareUri?.let { runCatching { context.contentResolver.getType(it) }.getOrNull() } ?: "image/*"
+            if (shareUri != null) {
+                putExtra(Intent.EXTRA_STREAM, shareUri)
+                // give the receiving app read access to the rendered image
+                clipData = android.content.ClipData.newRawUri("", shareUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             putExtra(Intent.EXTRA_TEXT, "Check out my custom collage created with Collage Studio!")
             when (appName.lowercase()) {
@@ -298,6 +303,7 @@ actual class ImageSharer(private val context: android.content.Context) {
         } catch (_: Exception) {
             val chooser = Intent.createChooser(intent, "Share Collage via").apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (shareUri != null) addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(chooser)
         }

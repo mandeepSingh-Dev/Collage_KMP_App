@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.oem.collagekmpapp.ShareImageCache
 import com.oem.collagekmpapp.model.CollageProject
 import com.oem.collagekmpapp.renderer.CollageRenderer
 import kotlinx.coroutines.Dispatchers
@@ -235,6 +236,12 @@ object CollageExporter {
         val mime = spec.mime
         val compressFormat = spec.compress
         val bitmap = rawBitmap.withExportWatermark()
+
+        // Fast Share: same fully rendered + watermarked bitmap, written to the share cache (FileProvider URI)
+        // instead of the Gallery. Normal "Save to Gallery" (flag off) continues below unchanged.
+        if (com.oem.collagekmpapp.ShareExportMode.active) {
+            return ShareImageCache.save(context, bitmap, compressFormat, spec.quality, ext, "Collage")
+        }
 
         val contentResolver = context.contentResolver
         val filename = "Collage_${System.currentTimeMillis()}.$ext"

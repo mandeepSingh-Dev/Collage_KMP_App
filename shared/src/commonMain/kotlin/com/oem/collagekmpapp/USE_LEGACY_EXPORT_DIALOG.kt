@@ -61,6 +61,7 @@ fun UnifiedExportScreen(
     title: String = "Export & Share",
     onHome: (() -> Unit)? = null,
     forcePng: Boolean = false,
+    // kept for API compatibility; Fast Share no longer sends the un-edited original
     shareFallbackUri: String = "",
     previewWidth: Dp = 220.dp,
     preview: @Composable BoxScope.() -> Unit
@@ -88,6 +89,66 @@ fun UnifiedExportScreen(
     var exportError by remember { mutableStateOf<String?>(null) }
     var exportedUri by remember { mutableStateOf<String?>(null) }
     var showReviewDialog by remember { mutableStateOf(false) }
+
+    // ---- Fast Share: render the edited image first when nothing has been saved yet
+    var isSharing by remember { mutableStateOf(false) }
+    var sharingApp by remember { mutableStateOf<String?>(null) }
+    var shareRenderUri by remember { mutableStateOf<String?>(null) }   // last image rendered for sharing
+    var shareRenderKey by remember { mutableStateOf<String?>(null) }   // settings it was rendered with
+    val currentShareKey = "$longSide|$format|$watermark|$watermarkType|$watermarkText|$watermarkDatePattern"
+
+    fun shareEditedImage(appName: String) {
+        if (isSharing || isExporting) return
+        val saved = exportedUri
+        val cached = shareRenderUri
+        when {
+            // 1) already saved to Gallery -> share that exact file
+            saved != null && saved.startsWith("content://") -> sharer.shareToApp(appName, saved)
+            // 2) already rendered for sharing with the same settings -> reuse it
+            cached != null && shareRenderKey == currentShareKey -> sharer.shareToApp(appName, cached)
+            // 3) render the full project (filters, adjustments, background, stickers, text, doodles, watermark) first
+            else -> {
+                val key = currentShareKey
+                isSharing = true
+                sharingApp = appName
+                exportError = null
+                ExportOptions.watermark = watermark
+                ExportOptions.watermarkType = watermarkType
+                ExportOptions.watermarkText = watermarkText
+                ExportOptions.watermarkDatePattern = watermarkDatePattern
+                ShareExportMode.lastSharedUri = null
+                ShareExportMode.active = true
+                try {
+                    onExport(longSide, format) { result ->
+                        ShareExportMode.active = false
+                        isSharing = false
+                        sharingApp = null
+                        result.fold(
+                            onSuccess = { location ->
+                                val uri = location.takeIf { it.startsWith("content://") }
+                                    ?: ShareExportMode.lastSharedUri
+                                    // exporter without share-cache support saved to the Gallery instead
+                                    ?: resolveSaved(location).takeIf { it.isNotBlank() }
+                                if (uri != null) {
+                                    shareRenderUri = uri
+                                    shareRenderKey = key
+                                    sharer.shareToApp(appName, uri)
+                                } else {
+                                    exportError = "Could not prepare the image for sharing"
+                                }
+                            },
+                            onFailure = { exportError = it.message ?: "Could not prepare the image for sharing" }
+                        )
+                    }
+                } catch (e: Exception) {
+                    ShareExportMode.active = false
+                    isSharing = false
+                    sharingApp = null
+                    exportError = e.message ?: "Could not prepare the image for sharing"
+                }
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -351,6 +412,30 @@ fun UnifiedExportScreen(
                         ),   // visible on the dark badge,
                         ShareApp("More", Color(0xFF64748B), Icons.Default.MoreHoriz)
                     )
+                    // loading state while the edited image is rendered for sharing
+                    AnimatedVisibility(
+                        visible = isSharing,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            CircularProgressIndicator(
+                                color = NeuColors.Accent,
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Text(
+                                "Preparing image for ${sharingApp ?: "sharing"}...",
+                                fontSize = 12.sp,
+                                color = NeuColors.TextSecondary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(4),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -362,11 +447,9 @@ fun UnifiedExportScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(14.dp))
-                                    .clickable {
-                                        sharer.shareToApp(
-                                            app.name,
-                                            exportedUri ?: shareFallbackUri
-                                        )
+                                    .clickable(enabled = !isSharing && !isExporting) {
+                                        // never share the raw original: saved file, or render the edited image first
+                                        shareEditedImage(app.name)
                                     }
                                     .padding(4.dp)
                             ) {
@@ -430,7 +513,7 @@ fun UnifiedExportScreen(
                     // ---- Save to Gallery -> MediaStore (/Pictures/CollageStudio) -> open in Gallery
                     NeuButton(
                         onClick = {
-                            if (isExporting) return@NeuButton
+                            if (isExporting || isSharing) return@NeuButton
                             isExporting = true
                             exportError = null
                             ExportOptions.watermark = watermark
@@ -460,7 +543,7 @@ fun UnifiedExportScreen(
                                 )
                             }
                         },
-                        enabled = !isExporting,
+                        enabled = !isExporting && !isSharing,
                         accent = NeuColors.Accent,
                         modifier = Modifier.fillMaxWidth().height(54.dp)
                     ) {

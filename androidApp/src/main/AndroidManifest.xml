@@ -65,6 +65,23 @@
             android:value="ca-app-pub-1102281411504048~5112349460" />
 
 
+
+        <!--
+  Add this INSIDE the existing <application> ... </application> tag of
+  composeApp/src/androidMain/AndroidManifest.xml. Nothing else in the manifest changes.
+  It uses its own class + authority, so it does not conflict with any other FileProvider.
+-->
+        <provider
+            android:name="com.oem.collagekmpapp.ShareFileProvider"
+            android:authorities="${applicationId}.shareprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_image_paths" />
+        </provider>
+
+
     </application>
 
 </manifest>

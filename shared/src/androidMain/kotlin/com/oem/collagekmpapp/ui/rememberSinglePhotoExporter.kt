@@ -32,7 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import com.oem.collagekmpapp.ui.SinglePhotoExporter
+import com.oem.collagekmpapp.ShareImageCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -349,6 +349,10 @@ private fun decodeUpright(context: Context, uri: Uri, need: Int): Bitmap? {
 private fun saveBitmap(context: Context, rawBitmap: Bitmap, format: String): Boolean {
     val spec = exportFormatSpec(format)          // JPG / PNG / WEBP from Settings
     val bitmap = rawBitmap.withExportWatermark() // optional watermark from Settings
+    // Fast Share: write the fully edited image to the share cache instead of the Gallery
+    if (com.oem.collagekmpapp.ShareExportMode.active) {
+        return ShareImageCache.save(context, bitmap, spec.compress, spec.quality, spec.ext, "Edit") != null
+    }
     val resolver = context.contentResolver
     val values = ContentValues().apply {
         put(MediaStore.MediaColumns.DISPLAY_NAME, "Edit_${System.currentTimeMillis()}.${spec.ext}")
